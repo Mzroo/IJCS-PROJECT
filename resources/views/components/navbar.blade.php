@@ -7,7 +7,7 @@
             <div class="flex items-center space-x-4">
                 <span class="flex items-center gap-1.5">
                     <i class="fa-solid fa-location-dot text-sky-300"></i>
-                    <span>Muara Gembong, Kab. Bekasi</span>
+                    <span>Tambun Utara, Kab. Bekasi</span>
                 </span>
                 <span class="text-sky-400/60">|</span>
                 <span class="flex items-center gap-1.5">

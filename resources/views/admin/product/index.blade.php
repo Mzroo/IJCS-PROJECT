@@ -28,7 +28,7 @@
     <div class="bg-white p-6 rounded-3xl border border-slate-200/80 shadow-xs flex flex-col sm:flex-row items-start sm:items-center justify-between gap-4">
         <div>
             <h1 class="text-xl sm:text-2xl font-black text-slate-900 tracking-tight">Manajemen Produk</h1>
-            <p class="text-xs text-slate-500 mt-0.5">Kelola data produk, harga, stok, dan status ketersediaan produk.</p>
+            <p class="text-xs text-slate-500 mt-0.5">Kelola data produk, harga, stok, link Shopee, dan status ketersediaan produk.</p>
         </div>
         <button onclick="openCreateModal()" class="px-4 py-2.5 bg-sky-600 hover:bg-sky-700 text-white text-xs font-bold rounded-xl transition shadow-md shadow-sky-600/20 flex items-center gap-2 cursor-pointer">
             <i class="fa-solid fa-box-open"></i>
@@ -46,6 +46,7 @@
                         <th class="py-3 px-4">Harga Modal</th>
                         <th class="py-3 px-4">Harga Jual</th>
                         <th class="py-3 px-4">Stok</th>
+                        <th class="py-3 px-4">Link Shopee</th>
                         <th class="py-3 px-4">Status Produk</th>
                         <th class="py-3 px-4">Tanggal Dibuat</th>
                         <th class="py-3 px-4 text-right rounded-r-xl">Aksi</th>
@@ -65,13 +66,26 @@
                             </td>
                             <td class="py-3.5 px-4">
                                 <div class="font-black text-slate-900">{{ $product->name }}</div>
-                                <div class="text-[10px] font-bold text-slate-400 mt-1">{{ $product->code }}</div>
+                                <div class="text-[10px] font-bold text-slate-400 mt-0.5">{{ $product->code }}</div>
+                                @if ($product->description)
+                                    <div class="text-[11px] text-slate-500 mt-1 line-clamp-1 max-w-xs">{{ $product->description }}</div>
+                                @endif
                             </td>
                             <td class="py-3.5 px-4 font-medium text-slate-600">Rp {{ number_format((float) $product->cost_price, 0, ',', '.') }}</td>
                             <td class="py-3.5 px-4 font-bold text-slate-700">Rp {{ number_format((float) $product->selling_price, 0, ',', '.') }}</td>
                             <td class="py-3.5 px-4">
                                 <span class="font-black {{ $product->stock <= $product->min_stock ? 'text-rose-600' : 'text-slate-700' }}">{{ $product->stock }}</span>
                                 <span class="text-slate-400">/ min. {{ $product->min_stock }}</span>
+                            </td>
+                            <td class="py-3.5 px-4">
+                                @if ($product->shopee_url)
+                                    <a href="{{ $product->shopee_url }}" target="_blank" rel="noopener noreferrer" class="inline-flex items-center gap-1.5 px-2.5 py-1 bg-orange-50 hover:bg-orange-100 text-[#EE4D2D] border border-orange-200 text-[10px] font-black rounded-lg transition" title="Buka halaman produk di Shopee">
+                                        <i class="fa-solid fa-bag-shopping"></i>
+                                        <span>Buka Shopee</span>
+                                    </a>
+                                @else
+                                    <span class="text-[11px] font-medium text-slate-400">Internal Bengkel</span>
+                                @endif
                             </td>
                             <td class="py-3.5 px-4">
                                 @if ($product->is_active)
@@ -111,7 +125,7 @@
                         </tr>
                     @empty
                         <tr>
-                            <td colspan="8" class="py-12 text-center text-slate-400">
+                            <td colspan="9" class="py-12 text-center text-slate-400">
                                 <i class="fa-solid fa-box-open text-3xl mb-3"></i>
                                 <p class="font-bold">Belum ada data produk.</p>
                             </td>
@@ -126,6 +140,7 @@
     </div>
 </div>
 
+<!-- MODAL TAMBAH PRODUK -->
 <div id="createModal" class="fixed inset-0 z-50 hidden bg-slate-900/60 backdrop-blur-xs flex items-center justify-center p-4">
     <div class="bg-white rounded-3xl border border-slate-200 shadow-2xl max-w-lg w-full max-h-[90vh] overflow-y-auto p-6 space-y-4">
         <div class="flex items-center justify-between border-b border-slate-100 pb-3">
@@ -143,6 +158,10 @@
                 <label for="create_name" class="block text-[11px] font-bold text-slate-500 uppercase mb-1">Nama Produk</label>
                 <input id="create_name" type="text" name="name" required maxlength="255" placeholder="Nama produk" value="{{ old('form_type') === 'create' ? old('name') : '' }}" class="w-full text-xs font-bold text-slate-800 bg-slate-50 border border-slate-200 rounded-xl p-2.5 focus:ring-2 focus:ring-sky-500 focus:outline-none">
             </div>
+            <div class="sm:col-span-2">
+                <label for="create_description" class="block text-[11px] font-bold text-slate-500 uppercase mb-1">Deskripsi & Spesifikasi Produk</label>
+                <textarea id="create_description" name="description" rows="3" maxlength="2000" placeholder="Jelaskan spesifikasi, garansi, dan kompatibilitas produk..." class="w-full text-xs font-medium text-slate-800 bg-slate-50 border border-slate-200 rounded-xl p-2.5 focus:ring-2 focus:ring-sky-500 focus:outline-none">{{ old('form_type') === 'create' ? old('description') : '' }}</textarea>
+            </div>
             <div class="sm:col-span-2 flex flex-col items-center text-center">
                 <label for="create_image" class="block text-[11px] font-bold text-slate-500 uppercase mb-1">Gambar Produk <span class="text-rose-600">*</span></label>
                 <input id="create_image" type="file" name="image" required accept=".jpg,.jpeg,.png,.webp,image/jpeg,image/png,image/webp" class="w-full max-w-md text-xs font-bold text-slate-800 bg-slate-50 border border-slate-200 rounded-xl p-2.5 focus:ring-2 focus:ring-sky-500 focus:outline-none">
@@ -156,6 +175,11 @@
             <div>
                 <label for="create_selling_price" class="block text-[11px] font-bold text-slate-500 uppercase mb-1">Harga Jual</label>
                 <input id="create_selling_price" type="number" name="selling_price" required min="0" step="0.01" value="{{ old('form_type') === 'create' ? old('selling_price') : '' }}" class="w-full text-xs font-bold text-slate-800 bg-slate-50 border border-slate-200 rounded-xl p-2.5 focus:ring-2 focus:ring-sky-500 focus:outline-none">
+            </div>
+            <div class="sm:col-span-2">
+                <label for="create_shopee_url" class="block text-[11px] font-bold text-slate-500 uppercase mb-1">Link Produk Shopee (Opsional)</label>
+                <input id="create_shopee_url" type="url" name="shopee_url" maxlength="500" placeholder="https://shopee.co.id/nama-produk-i.123456.789012" value="{{ old('form_type') === 'create' ? old('shopee_url') : '' }}" class="w-full text-xs font-bold text-slate-800 bg-slate-50 border border-slate-200 rounded-xl p-2.5 focus:ring-2 focus:ring-sky-500 focus:outline-none">
+                <p class="text-[10px] text-slate-500 mt-1">Kosongkan jika produk hanya untuk stok internal bengkel (tidak dijual di Shopee).</p>
             </div>
             <div>
                 <label for="create_stock" class="block text-[11px] font-bold text-slate-500 uppercase mb-1">Stok</label>
@@ -173,6 +197,7 @@
     </div>
 </div>
 
+<!-- MODAL EDIT PRODUK -->
 <div id="editModal" class="fixed inset-0 z-50 hidden bg-slate-900/60 backdrop-blur-xs flex items-center justify-center p-4">
     <div class="bg-white rounded-3xl border border-slate-200 shadow-2xl max-w-lg w-full max-h-[90vh] overflow-y-auto p-6 space-y-4">
         <div class="flex items-center justify-between border-b border-slate-100 pb-3">
@@ -192,6 +217,10 @@
                 <label for="edit_name" class="block text-[11px] font-bold text-slate-500 uppercase mb-1">Nama Produk</label>
                 <input id="edit_name" type="text" name="name" required maxlength="255" value="{{ old('form_type') === 'edit' ? old('name') : '' }}" class="w-full text-xs font-bold text-slate-800 bg-slate-50 border border-slate-200 rounded-xl p-2.5 focus:ring-2 focus:ring-sky-500 focus:outline-none">
             </div>
+            <div class="sm:col-span-2">
+                <label for="edit_description" class="block text-[11px] font-bold text-slate-500 uppercase mb-1">Deskripsi & Spesifikasi Produk</label>
+                <textarea id="edit_description" name="description" rows="3" maxlength="2000" placeholder="Jelaskan spesifikasi, garansi, dan kompatibilitas produk..." class="w-full text-xs font-medium text-slate-800 bg-slate-50 border border-slate-200 rounded-xl p-2.5 focus:ring-2 focus:ring-sky-500 focus:outline-none">{{ old('form_type') === 'edit' ? old('description') : '' }}</textarea>
+            </div>
             <div class="sm:col-span-2 flex flex-col items-center text-center">
                 <label for="edit_image" class="block text-[11px] font-bold text-slate-500 uppercase mb-1">Gambar Produk</label>
                 <img id="edit_image_preview" class="hidden mb-2 w-24 h-24 object-cover rounded-xl border border-slate-200" alt="Gambar produk saat ini">
@@ -208,6 +237,11 @@
             <div>
                 <label for="edit_selling_price" class="block text-[11px] font-bold text-slate-500 uppercase mb-1">Harga Jual</label>
                 <input id="edit_selling_price" type="number" name="selling_price" required min="0" step="0.01" value="{{ old('form_type') === 'edit' ? old('selling_price') : '' }}" class="w-full text-xs font-bold text-slate-800 bg-slate-50 border border-slate-200 rounded-xl p-2.5 focus:ring-2 focus:ring-sky-500 focus:outline-none">
+            </div>
+            <div class="sm:col-span-2">
+                <label for="edit_shopee_url" class="block text-[11px] font-bold text-slate-500 uppercase mb-1">Link Produk Shopee (Opsional)</label>
+                <input id="edit_shopee_url" type="url" name="shopee_url" maxlength="500" placeholder="https://shopee.co.id/nama-produk-i.123456.789012" value="{{ old('form_type') === 'edit' ? old('shopee_url') : '' }}" class="w-full text-xs font-bold text-slate-800 bg-slate-50 border border-slate-200 rounded-xl p-2.5 focus:ring-2 focus:ring-sky-500 focus:outline-none">
+                <p class="text-[10px] text-slate-500 mt-1">Kosongkan jika produk hanya untuk stok internal bengkel.</p>
             </div>
             <div>
                 <label for="edit_stock" class="block text-[11px] font-bold text-slate-500 uppercase mb-1">Stok</label>
@@ -241,8 +275,10 @@
     function openEditModal(product) {
         document.getElementById('edit_code').value = product.code;
         document.getElementById('edit_name').value = product.name;
+        document.getElementById('edit_description').value = product.description ?? '';
         document.getElementById('edit_cost_price').value = product.cost_price;
         document.getElementById('edit_selling_price').value = product.selling_price;
+        document.getElementById('edit_shopee_url').value = product.shopee_url ?? '';
         document.getElementById('edit_stock').value = product.stock;
         document.getElementById('edit_min_stock').value = product.min_stock;
         document.getElementById('edit_product_id').value = product.id;

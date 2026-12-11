@@ -3,6 +3,7 @@
 namespace App\Http\Controllers\Public;
 
 use App\Http\Controllers\Controller;
+use App\Models\Product;
 use App\Models\ServiceTicket;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\RedirectResponse;
@@ -17,7 +18,59 @@ class TrackingController extends Controller
      */
     public function home(): View
     {
-        return view('public.home');
+        $products = Product::where('is_active', true)
+            ->latest()
+            ->take(4)
+            ->get();
+
+        return view('public.home', compact('products'));
+    }
+
+    /**
+     * Halaman Katalog Semua Produk Publik (Pencarian, Filter Stok, & Urut Harga).
+     */
+    public function products(Request $request): View
+    {
+        $query = Product::where('is_active', true);
+
+        if ($search = trim((string) $request->query('q'))) {
+            $query->where(function ($q) use ($search) {
+                $q->where('name', 'like', "%{$search}%")
+                  ->orWhere('code', 'like', "%{$search}%");
+            });
+        }
+
+        if ($request->query('stok') === 'ready') {
+            $query->where('stock', '>', 0);
+        }
+
+        match ($request->query('urut')) {
+            'termurah' => $query->orderBy('selling_price', 'asc'),
+            'termahal' => $query->orderBy('selling_price', 'desc'),
+            default => $query->latest(),
+        };
+
+        $products = $query->paginate(12)->withQueryString();
+
+        return view('public.products.index', compact('products'));
+    }
+
+    /**
+     * Halaman Detail Produk Publik sebelum diarahkan ke Shopee / WhatsApp.
+     */
+    public function showProduct(string $code): View
+    {
+        $product = Product::where('code', $code)
+            ->where('is_active', true)
+            ->firstOrFail();
+
+        $relatedProducts = Product::where('is_active', true)
+            ->where('id', '!=', $product->id)
+            ->latest()
+            ->take(4)
+            ->get();
+
+        return view('public.products.product-detail', compact('product', 'relatedProducts'));
     }
 
     /**
@@ -26,10 +79,8 @@ class TrackingController extends Controller
      */
     public function search(Request $request): RedirectResponse|JsonResponse
     {
-        // 1. RATE LIMITING: Buat key unik berdasarkan IP Pengguna
         $executedKey = 'search-ticket:' . $request->ip();
 
-        // Cek apakah IP sudah melebihi batas (5 kali per 60 detik)
         if (RateLimiter::tooManyAttempts($executedKey, 5)) {
             $seconds = RateLimiter::availableIn($executedKey);
             $message = 'Terlalu banyak percobaan pencarian. Silakan coba lagi dalam ' . $seconds . ' detik.';
@@ -42,30 +93,26 @@ class TrackingController extends Controller
             }
 
             return redirect()->back()->withErrors([
-                'ticket_number' => $message
+                'ticket_number' => $message,
             ])->withInput();
         }
 
-        // 2. VALIDASI INPUT
         $request->validate([
             'ticket_number' => 'required|string',
         ]);
 
-        // Catat percobaan (Hit RateLimiter)
         RateLimiter::hit($executedKey, 60);
 
-        // 3. PEMBERSIHAN STRING (Trim & Upper)
         $ticketNumber = strtoupper(trim($request->ticket_number));
 
-        // 4. CARI TIKET DI DATABASE BERSAMA RELASINYA
         $service = ServiceTicket::with([
-            'customer', 
-            'technician', 
-            'detail', 
-            'statusHistories.user'
+            'customer',
+            'technician',
+            'detail',
+            'statusHistories.user',
         ])->where('ticket_number', $ticketNumber)->first();
 
-        if (!$service) {
+        if (! $service) {
             $errorMessage = 'Nomor tiket servis "' . $ticketNumber . '" tidak ditemukan. Mohon periksa kembali nomor tiket pada nota Anda.';
 
             if ($request->ajax()) {
@@ -76,23 +123,21 @@ class TrackingController extends Controller
             }
 
             return redirect()->back()->withErrors([
-                'ticket_number' => $errorMessage
+                'ticket_number' => $errorMessage,
             ])->withInput();
         }
 
-        // 5. JIKA DITEMUKAN: Clear hit rate-limiter
         RateLimiter::clear($executedKey);
 
-        // RESPONS KHUSUS MODAL POP-UP AJAX
         if ($request->ajax()) {
             $html = view('public.partials.track-modal', compact('service'))->render();
+
             return response()->json([
                 'status' => 'success',
                 'html'   => $html,
             ]);
         }
 
-        // FALLBACK REDIRECT REGULER (NON-AJAX)
         return redirect()->route('public.track', $service->tracking_token);
     }
 
@@ -102,10 +147,10 @@ class TrackingController extends Controller
     public function track(string $token): View
     {
         $service = ServiceTicket::with([
-            'customer', 
-            'technician', 
-            'detail', 
-            'statusHistories.user'
+            'customer',
+            'technician',
+            'detail',
+            'statusHistories.user',
         ])->where('tracking_token', $token)->firstOrFail();
 
         return view('public.track', compact('service'));

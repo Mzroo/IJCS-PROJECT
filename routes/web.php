@@ -25,6 +25,12 @@ use Illuminate\Support\Facades\Route;
 // Halaman Utama Publik (Landing Page Toko)
 Route::get('/', [TrackingController::class, 'home'])->name('public.home');
 
+// Katalog & Detail Produk Publik (Redirect Checkout ke Shopee / WA)
+Route::get('/produk', [TrackingController::class, 'products'])->name('public.products.index');
+Route::get('/produk/{code}', [TrackingController::class, 'showProduct'])
+    ->where('code', '.*')
+    ->name('public.products.show');
+
 // Form Pencarian Nomor Tiket dari Landing Page
 Route::post('/track/search', [TrackingController::class, 'search'])->name('public.track.search');
 

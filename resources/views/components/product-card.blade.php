@@ -1,178 +1,124 @@
-<section id="produk" class="py-12 md:py-24 bg-white relative overflow-hidden">
-    <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
-        
-        <!-- HEADER SECTION (PROPORSIAL & BALANCED) -->
-        <div class="flex flex-col sm:flex-row sm:items-end justify-between mb-6 sm:mb-12 gap-4">
-            <div>
-                <span class="text-indigo-600 font-bold text-xs uppercase tracking-wider block mb-1">
-                    Katalog Singkat
-                </span>
-                <h2 class="text-2xl sm:text-4xl font-black text-gray-900 tracking-tight">
-                    Sparepart & Aksesori Ready
-                </h2>
-                <p class="mt-1.5 text-gray-500 text-xs sm:text-base max-w-xl leading-relaxed">
-                    Komponen original bergaransi resmi untuk kebutuhan upgrade laptop, PC, dan printer kamu.
-                </p>
-            </div>
+<section id="produk" class="py-14 md:py-24 bg-white relative overflow-hidden">
 
-            <!-- LINK HALAMAN KATALOG (DESKTOP ONLY) -->
-            <a href="#" class="hidden sm:inline-flex items-center gap-2 text-xs sm:text-sm font-bold text-indigo-600 hover:text-indigo-800 transition-colors shrink-0 group">
-                <span>Lihat Semua Produk</span>
-                <i class="fa-solid fa-arrow-right text-xs group-hover:translate-x-1 transition-transform"></i>
-            </a>
+    <!-- BACKGROUND DOODLE KHUSUS MOBILE -->
+    <div 
+        aria-hidden="true"
+        class="md:hidden pointer-events-none absolute inset-0 opacity-[0.04]"
+        style="background-image: url('{{ asset('images/doodle.jpg') }}'); background-size: 240px 240px; background-repeat: repeat;"
+    ></div>
+
+    <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 relative z-10">
+
+        <!-- HEADER & NAVIGASI KATEGORI MINIMALIS -->
+        <div class="text-center max-w-xl mx-auto mb-10 sm:mb-14 space-y-4">
+            <h2 class="text-2xl sm:text-3xl font-black text-slate-900 tracking-tight">
+                Sparepart & Aksesori
+            </h2>
+
+            <!-- Filter Link Horizontal dengan Pemisah Slash (/) -->
+            <nav class="flex flex-wrap items-center justify-center gap-x-3 gap-y-1.5 text-xs sm:text-sm font-medium text-slate-400">
+                <a href="{{ route('public.products.index') }}" class="text-slate-900 font-bold transition">
+                    Semua Produk
+                </a>
+                <span class="text-slate-300">/</span>
+                <a href="{{ route('public.products.index', ['stok' => 'ready']) }}" class="hover:text-slate-800 transition">
+                    Ready Stock
+                </a>
+                <span class="text-slate-300">/</span>
+                <a href="{{ route('public.products.index', ['urut' => 'termurah']) }}" class="hover:text-slate-800 transition">
+                    Termurah
+                </a>
+                <span class="text-slate-300">/</span>
+                <a href="{{ route('public.products.index', ['urut' => 'termahal']) }}" class="hover:text-slate-800 transition">
+                    Termahal
+                </a>
+            </nav>
         </div>
 
-        <!-- GRID CARDS: 2 KOLOM DI MOBILE (COMPACT & MODERN) -->
-        <div class="grid grid-cols-2 md:grid-cols-4 gap-3 sm:gap-6">
-            
-            <!-- PRODUK 1: SSD NVME -->
-            <div class="bg-slate-50/80 hover:bg-white rounded-2xl sm:rounded-3xl p-3 sm:p-5 border border-gray-200/80 hover:border-indigo-300 hover:shadow-md transition-all duration-300 flex flex-col justify-between group">
-                <div>
-                    <!-- Badge & Garansi -->
-                    <div class="flex items-center justify-between gap-1 mb-2.5">
-                        <span class="text-[9px] sm:text-[10px] font-bold text-sky-700 bg-sky-50 px-2 py-0.5 rounded-md border border-sky-100">
-                            Storage
-                        </span>
-                        <span class="text-[9px] sm:text-[10px] font-semibold text-emerald-600 flex items-center gap-1">
-                            <i class="fa-solid fa-shield-halved text-[8px]"></i> 3 Thn
-                        </span>
+        <!-- GRID 4 PRODUK: 2 KOLOM x 2 BARIS DI HP, 4 KOLOM x 1 BARIS DI DESKTOP -->
+        <div class="grid grid-cols-2 lg:grid-cols-4 gap-3.5 sm:gap-6">
+            @forelse ($products as $product)
+                @php
+                    $cleanPath = $product->image_path ? ltrim($product->image_path, '/') : null;
+                    if ($cleanPath && str_starts_with($cleanPath, 'storage/')) {
+                        $cleanPath = substr($cleanPath, 8);
+                    }
+                    $imageUrl = $cleanPath
+                        ? (str_starts_with($cleanPath, 'http') ? $cleanPath : asset('storage/' . $cleanPath))
+                        : null;
+                @endphp
+
+                <a 
+                    href="{{ route('public.products.show', $product->code) }}" 
+                    class="group flex flex-col bg-white rounded-2xl border border-slate-200/90 hover:border-sky-400 shadow-2xs hover:shadow-md overflow-hidden transition-all duration-300 text-left"
+                >
+                    <!-- KOTAK FOTO PERSEGI FULL-BLEED -->
+                    <div class="relative aspect-square w-full bg-[#F6F6F6] border-b border-slate-100 overflow-hidden">
+                        
+                        <!-- Badge Pojok Kanan Atas -->
+                        @if ($product->stock > 0)
+                            <span class="absolute top-2.5 right-2.5 sm:top-3 sm:right-3 z-10 bg-emerald-600 text-white text-[10px] font-bold tracking-wide px-2.5 py-0.5 rounded-md shadow-2xs">
+                                Ready
+                            </span>
+                        @else
+                            <span class="absolute top-2.5 right-2.5 sm:top-3 sm:right-3 z-10 bg-rose-500 text-white text-[10px] font-bold tracking-wide px-2.5 py-0.5 rounded-md shadow-2xs">
+                                Pre-Order
+                            </span>
+                        @endif
+
+                        @if ($imageUrl)
+                            <img 
+                                src="{{ $imageUrl }}" 
+                                alt="{{ $product->name }}" 
+                                class="w-full h-full object-cover object-center block group-hover:scale-105 transition-transform duration-500 ease-out"
+                                onerror="this.remove();"
+                            >
+                        @endif
                     </div>
 
-                    <!-- Icon / Gambar Box -->
-                    <div class="w-full aspect-4/3 sm:h-36 bg-white rounded-xl sm:rounded-2xl flex items-center justify-center text-3xl sm:text-4xl text-sky-500 mb-2.5 sm:mb-4 border border-gray-100/80 shadow-xs group-hover:scale-[1.02] transition-transform">
-                        <i class="fa-solid fa-hard-drive"></i>
-                    </div>
+                    <!-- DETAIL TEKS & TOMBOL DETAIL DI DALAM CARD -->
+                    <div class="p-3 sm:p-4 flex-1 flex flex-col justify-between gap-2.5">
+                        <div class="space-y-1">
+                            <!-- Baris Kode Produk & Status Stok -->
+                            <div class="flex items-center gap-1.5 text-[10px] sm:text-[11px] font-mono text-slate-400">
+                                <span class="truncate">{{ $product->code }}</span>
+                                <span>&bull;</span>
+                                <span class="shrink-0">Stok {{ $product->stock }}</span>
+                            </div>
 
-                    <h3 class="font-bold text-gray-900 text-xs sm:text-base group-hover:text-indigo-600 transition-colors leading-snug line-clamp-2">
-                        SSD NVMe M.2 256GB / 512GB
-                    </h3>
-                    <p class="text-[10px] sm:text-xs text-gray-500 mt-1 line-clamp-2 leading-tight">
-                        Speed up to 3500 MB/s. Cocok untuk laptop & PC lemot.
-                    </p>
+                            <!-- Nama Produk -->
+                            <h3 class="text-xs sm:text-sm font-medium text-slate-700 group-hover:text-slate-950 transition-colors line-clamp-1">
+                                {{ $product->name }}
+                            </h3>
+                        </div>
+
+                        <!-- Baris Harga & Tombol Detail -->
+                        <div class="pt-2.5 border-t border-slate-100 flex items-center justify-between gap-2">
+                            <p class="text-xs sm:text-sm font-bold text-slate-900 font-mono truncate">
+                                Rp {{ number_format((float) $product->selling_price, 0, ',', '.') }}
+                            </p>
+
+                            <span class="inline-flex items-center gap-1 px-2.5 py-1.5 rounded-lg bg-slate-900 group-hover:bg-sky-600 text-white text-[10px] sm:text-xs font-semibold transition-colors shrink-0">
+                                <span>Detail</span>
+                                <i class="fa-solid fa-arrow-right text-[9px] group-hover:translate-x-0.5 transition-transform"></i>
+                            </span>
+                        </div>
+                    </div>
+                </a>
+            @empty
+                <div class="col-span-2 lg:col-span-4 text-center py-12 bg-[#F6F6F6] rounded-2xl border border-slate-200">
+                    <p class="text-xs sm:text-sm text-slate-500">Belum ada produk yang ditampilkan.</p>
                 </div>
-
-                <div class="mt-3 sm:mt-5 pt-2.5 sm:pt-4 border-t border-gray-200/60 flex items-center justify-between gap-1">
-                    <div>
-                        <span class="text-[9px] text-gray-400 block leading-none">Mulai dari</span>
-                        <span class="text-xs sm:text-sm font-black text-gray-900 font-mono mt-0.5 block">Rp 350k</span>
-                    </div>
-                    <a href="#" class="bg-indigo-600 hover:bg-indigo-700 text-white w-7 h-7 sm:w-9 sm:h-9 rounded-lg sm:rounded-xl text-xs font-bold transition flex items-center justify-center shrink-0 shadow-xs" aria-label="Detail Produk">
-                        <i class="fa-solid fa-arrow-right text-[10px] sm:text-xs"></i>
-                    </a>
-                </div>
-            </div>
-
-            <!-- PRODUK 2: RAM LAPTOP DDR4 -->
-            <div class="bg-slate-50/80 hover:bg-white rounded-2xl sm:rounded-3xl p-3 sm:p-5 border border-gray-200/80 hover:border-indigo-300 hover:shadow-md transition-all duration-300 flex flex-col justify-between group">
-                <div>
-                    <div class="flex items-center justify-between gap-1 mb-2.5">
-                        <span class="text-[9px] sm:text-[10px] font-bold text-indigo-700 bg-indigo-50 px-2 py-0.5 rounded-md border border-indigo-100">
-                            Memori
-                        </span>
-                        <span class="text-[9px] sm:text-[10px] font-semibold text-emerald-600 flex items-center gap-1">
-                            <i class="fa-solid fa-shield-halved text-[8px]"></i> Lifetime
-                        </span>
-                    </div>
-
-                    <div class="w-full aspect-4/3 sm:h-36 bg-white rounded-xl sm:rounded-2xl flex items-center justify-center text-3xl sm:text-4xl text-indigo-500 mb-2.5 sm:mb-4 border border-gray-100/80 shadow-xs group-hover:scale-[1.02] transition-transform">
-                        <i class="fa-solid fa-memory"></i>
-                    </div>
-
-                    <h3 class="font-bold text-gray-900 text-xs sm:text-base group-hover:text-indigo-600 transition-colors leading-snug line-clamp-2">
-                        RAM Laptop DDR4 8GB / 16GB
-                    </h3>
-                    <p class="text-[10px] sm:text-xs text-gray-500 mt-1 line-clamp-2 leading-tight">
-                        SODIMM DDR4 2666 / 3200MHz original bergaransi.
-                    </p>
-                </div>
-
-                <div class="mt-3 sm:mt-5 pt-2.5 sm:pt-4 border-t border-gray-200/60 flex items-center justify-between gap-1">
-                    <div>
-                        <span class="text-[9px] text-gray-400 block leading-none">Mulai dari</span>
-                        <span class="text-xs sm:text-sm font-black text-gray-900 font-mono mt-0.5 block">Rp 280k</span>
-                    </div>
-                    <a href="#" class="bg-indigo-600 hover:bg-indigo-700 text-white w-7 h-7 sm:w-9 sm:h-9 rounded-lg sm:rounded-xl text-xs font-bold transition flex items-center justify-center shrink-0 shadow-xs" aria-label="Detail Produk">
-                        <i class="fa-solid fa-arrow-right text-[10px] sm:text-xs"></i>
-                    </a>
-                </div>
-            </div>
-
-            <!-- PRODUK 3: CHARGER LAPTOP ORIGINAL -->
-            <div class="bg-slate-50/80 hover:bg-white rounded-2xl sm:rounded-3xl p-3 sm:p-5 border border-gray-200/80 hover:border-indigo-300 hover:shadow-md transition-all duration-300 flex flex-col justify-between group">
-                <div>
-                    <div class="flex items-center justify-between gap-1 mb-2.5">
-                        <span class="text-[9px] sm:text-[10px] font-bold text-amber-700 bg-amber-50 px-2 py-0.5 rounded-md border border-amber-100">
-                            Aksesori
-                        </span>
-                        <span class="text-[9px] sm:text-[10px] font-semibold text-emerald-600 flex items-center gap-1">
-                            <i class="fa-solid fa-shield-halved text-[8px]"></i> 6 Bln
-                        </span>
-                    </div>
-
-                    <div class="w-full aspect-4/3 sm:h-36 bg-white rounded-xl sm:rounded-2xl flex items-center justify-center text-3xl sm:text-4xl text-amber-500 mb-2.5 sm:mb-4 border border-gray-100/80 shadow-xs group-hover:scale-[1.02] transition-transform">
-                        <i class="fa-solid fa-plug"></i>
-                    </div>
-
-                    <h3 class="font-bold text-gray-900 text-xs sm:text-base group-hover:text-indigo-600 transition-colors leading-snug line-clamp-2">
-                        Charger Laptop Multi-Brand
-                    </h3>
-                    <p class="text-[10px] sm:text-xs text-gray-500 mt-1 line-clamp-2 leading-tight">
-                        Asus, Acer, HP, Lenovo, Dell, & Type-C Original.
-                    </p>
-                </div>
-
-                <div class="mt-3 sm:mt-5 pt-2.5 sm:pt-4 border-t border-gray-200/60 flex items-center justify-between gap-1">
-                    <div>
-                        <span class="text-[9px] text-gray-400 block leading-none">Mulai dari</span>
-                        <span class="text-xs sm:text-sm font-black text-gray-900 font-mono mt-0.5 block">Rp 175k</span>
-                    </div>
-                    <a href="#" class="bg-indigo-600 hover:bg-indigo-700 text-white w-7 h-7 sm:w-9 sm:h-9 rounded-lg sm:rounded-xl text-xs font-bold transition flex items-center justify-center shrink-0 shadow-xs" aria-label="Detail Produk">
-                        <i class="fa-solid fa-arrow-right text-[10px] sm:text-xs"></i>
-                    </a>
-                </div>
-            </div>
-
-            <!-- PRODUK 4: TINTA PRINTER -->
-            <div class="bg-slate-50/80 hover:bg-white rounded-2xl sm:rounded-3xl p-3 sm:p-5 border border-gray-200/80 hover:border-indigo-300 hover:shadow-md transition-all duration-300 flex flex-col justify-between group">
-                <div>
-                    <div class="flex items-center justify-between gap-1 mb-2.5">
-                        <span class="text-[9px] sm:text-[10px] font-bold text-emerald-700 bg-emerald-50 px-2 py-0.5 rounded-md border border-emerald-100">
-                            Tinta
-                        </span>
-                        <span class="text-[9px] sm:text-[10px] font-semibold text-sky-600">
-                            Ready
-                        </span>
-                    </div>
-
-                    <div class="w-full aspect-4/3 sm:h-36 bg-white rounded-xl sm:rounded-2xl flex items-center justify-center text-3xl sm:text-4xl text-emerald-500 mb-2.5 sm:mb-4 border border-gray-100/80 shadow-xs group-hover:scale-[1.02] transition-transform">
-                        <i class="fa-solid fa-bottle-droplet"></i>
-                    </div>
-
-                    <h3 class="font-bold text-gray-900 text-xs sm:text-base group-hover:text-indigo-600 transition-colors leading-snug line-clamp-2">
-                        Tinta Botol Epson / Canon
-                    </h3>
-                    <p class="text-[10px] sm:text-xs text-gray-500 mt-1 line-clamp-2 leading-tight">
-                        Tinta botol high quality, warna tajam & aman head.
-                    </p>
-                </div>
-
-                <div class="mt-3 sm:mt-5 pt-2.5 sm:pt-4 border-t border-gray-200/60 flex items-center justify-between gap-1">
-                    <div>
-                        <span class="text-[9px] text-gray-400 block leading-none">Per botol</span>
-                        <span class="text-xs sm:text-sm font-black text-gray-900 font-mono mt-0.5 block">Rp 35.000</span>
-                    </div>
-                    <a href="#" class="bg-indigo-600 hover:bg-indigo-700 text-white w-7 h-7 sm:w-9 sm:h-9 rounded-lg sm:rounded-xl text-xs font-bold transition flex items-center justify-center shrink-0 shadow-xs" aria-label="Detail Produk">
-                        <i class="fa-solid fa-arrow-right text-[10px] sm:text-xs"></i>
-                    </a>
-                </div>
-            </div>
-
+            @endforelse
         </div>
 
-        <!-- TOMBOL FULL-WIDTH KHUSUS MOBILE (LEBIH RAPI & RESPONSIF) -->
-        <div class="mt-6 sm:hidden text-center">
-            <a href="#" class="w-full bg-indigo-50 hover:bg-indigo-100 border border-indigo-200/80 text-indigo-700 font-bold py-3 px-4 rounded-xl text-xs transition flex items-center justify-center gap-2">
-                <span>Lihat Semua Produk Katalog</span>
+        <!-- TOMBOL PILL TERPUSAT DI BAWAH -->
+        <div class="mt-12 sm:mt-16 text-center">
+            <a 
+                href="{{ route('public.products.index') }}" 
+                class="inline-flex items-center justify-center px-8 py-2.5 rounded-full border border-slate-300 hover:border-slate-900 bg-white text-xs sm:text-sm font-medium text-slate-700 hover:text-slate-950 transition-all duration-200"
+            >
+                Lihat Semua Produk
             </a>
         </div>
 

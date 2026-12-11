@@ -37,8 +37,10 @@ class ProductController extends Controller
             'image' => ['required', 'image', 'mimes:jpg,jpeg,png,webp', 'max:2048'],
             'cost_price' => ['required', 'numeric', 'min:0'],
             'selling_price' => ['required', 'numeric', 'min:0'],
+            'shopee_url' => ['nullable', 'url', 'max:500'],
             'stock' => ['required', 'integer', 'min:0'],
             'min_stock' => ['required', 'integer', 'min:0'],
+            'description' => ['nullable', 'string', 'max:2000'],
         ]);
 
         $image = $validated['image'];
@@ -64,8 +66,10 @@ class ProductController extends Controller
             'image' => [Rule::requiredIf(blank($product->image_path)), 'image', 'mimes:jpg,jpeg,png,webp', 'max:2048'],
             'cost_price' => ['required', 'numeric', 'min:0'],
             'selling_price' => ['required', 'numeric', 'min:0'],
+            'shopee_url' => ['nullable', 'url', 'max:500'],
             'stock' => ['required', 'integer', 'min:0'],
             'min_stock' => ['required', 'integer', 'min:0'],
+            'description' => ['nullable', 'string', 'max:2000'],
         ]);
 
         $image = $validated['image'] ?? null;

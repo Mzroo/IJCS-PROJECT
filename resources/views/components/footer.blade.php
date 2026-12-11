@@ -1,4 +1,8 @@
-<footer class="bg-slate-900 text-gray-300 pt-12 sm:pt-16 pb-8 border-t border-slate-800">
+<footer 
+    id="ijcs-footer" 
+    style="border-top-left-radius: 2rem; border-top-right-radius: 2rem; transition: border-radius 0.35s ease;"
+    class="bg-slate-900 text-gray-300 pt-12 sm:pt-16 pb-8 border-t border-slate-800"
+>
     <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
         
         <!-- GRID FOOTER UTAMA -->
@@ -21,26 +25,25 @@
                 </p>
 
                 <div class="flex items-center space-x-3 pt-1">
-                    <a href="https://wa.me/6281234567890" target="_blank" class="w-9 h-9 rounded-xl bg-slate-800 hover:bg-emerald-600 text-gray-300 hover:text-white flex items-center justify-center transition" aria-label="WhatsApp">
+                    <a href="https://wa.me/6281234567890" target="_blank" rel="noopener noreferrer" class="w-9 h-9 rounded-xl bg-slate-800 hover:bg-emerald-600 text-gray-300 hover:text-white flex items-center justify-center transition" aria-label="WhatsApp">
                         <i class="fa-brands fa-whatsapp text-base"></i>
                     </a>
-                    <a href="https://facebook.com" target="_blank" class="w-9 h-9 rounded-xl bg-slate-800 hover:bg-blue-600 text-gray-300 hover:text-white flex items-center justify-center transition" aria-label="Facebook">
+                    <a href="https://facebook.com" target="_blank" rel="noopener noreferrer" class="w-9 h-9 rounded-xl bg-slate-800 hover:bg-blue-600 text-gray-300 hover:text-white flex items-center justify-center transition" aria-label="Facebook">
                         <i class="fa-brands fa-facebook-f text-sm"></i>
                     </a>
-                    <a href="https://instagram.com" target="_blank" class="w-9 h-9 rounded-xl bg-slate-800 hover:bg-pink-600 text-gray-300 hover:text-white flex items-center justify-center transition" aria-label="Instagram">
+                    <a href="https://instagram.com" target="_blank" rel="noopener noreferrer" class="w-9 h-9 rounded-xl bg-slate-800 hover:bg-pink-600 text-gray-300 hover:text-white flex items-center justify-center transition" aria-label="Instagram">
                         <i class="fa-brands fa-instagram text-base"></i>
                     </a>
-                    <a href="https://maps.google.com" target="_blank" class="w-9 h-9 rounded-xl bg-slate-800 hover:bg-sky-600 text-gray-300 hover:text-white flex items-center justify-center transition" aria-label="Google Maps">
+                    <a href="https://maps.google.com" target="_blank" rel="noopener noreferrer" class="w-9 h-9 rounded-xl bg-slate-800 hover:bg-sky-600 text-gray-300 hover:text-white flex items-center justify-center transition" aria-label="Google Maps">
                         <i class="fa-solid fa-location-dot text-sm"></i>
                     </a>
                 </div>
             </div>
 
             <!-- CONTAINER MOBILE 2 KOLOM (KIRI: NAVIGASI | KANAN: KONTAK) -->
-            <!-- Di Mobile tampil 2 Kolom (grid-cols-2), di Desktop menyatu ke Grid Utama (lg:contents) -->
             <div class="grid grid-cols-2 lg:contents gap-6 sm:gap-8">
                 
-                <!-- COL 2: NAVIGASI CEPAT (KIRI DI MOBILE, COL 3 DI DESKTOP) -->
+                <!-- COL 2: NAVIGASI CEPAT -->
                 <div class="lg:col-span-3 space-y-3">
                     <h4 class="text-xs sm:text-sm font-bold text-white uppercase tracking-wider">Navigasi</h4>
                     <ul class="space-y-2 text-xs sm:text-sm">
@@ -77,7 +80,7 @@
                     </ul>
                 </div>
 
-                <!-- COL 3: KONTAK & OPERASIONAL (KANAN DI MOBILE, COL 4 DI DESKTOP) -->
+                <!-- COL 3: KONTAK & OPERASIONAL -->
                 <div class="lg:col-span-4 space-y-3">
                     <h4 class="text-xs sm:text-sm font-bold text-white uppercase tracking-wider">Layanan Pelanggan</h4>
                     <div class="space-y-2.5 text-xs sm:text-sm text-gray-400">
@@ -100,7 +103,7 @@
 
         </div>
 
-        <!-- BOTTOM COPYRIGHT & RAHASIA AKSES STAF -->
+        <!-- BOTTOM COPYRIGHT & AKSES STAF -->
         <div class="pt-6 sm:pt-8 flex flex-col sm:flex-row items-center justify-between text-xs text-gray-500 gap-3">
             <p class="text-center sm:text-left">© {{ date('Y') }} IJCS (Indra Jaya Computer Service). All rights reserved.</p>
             
@@ -124,3 +127,21 @@
 
     </div>
 </footer>
+
+<script>
+    document.addEventListener('DOMContentLoaded', () => {
+        const footer = document.getElementById('ijcs-footer');
+        if (!footer) return;
+
+        const toggleFooterRadius = () => {
+            const isAtBottom = window.innerHeight + window.scrollY >= document.documentElement.scrollHeight - 16;
+            const radius = isAtBottom ? '0px' : '2rem';
+            footer.style.borderTopLeftRadius = radius;
+            footer.style.borderTopRightRadius = radius;
+        };
+
+        window.addEventListener('scroll', toggleFooterRadius, { passive: true });
+        window.addEventListener('resize', toggleFooterRadius, { passive: true });
+        toggleFooterRadius();
+    });
+</script>
