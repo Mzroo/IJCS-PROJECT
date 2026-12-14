@@ -4,13 +4,6 @@
 
 @section('content')
 <div class="space-y-6">
-    @if (session('status'))
-        <div class="p-4 bg-emerald-50 border border-emerald-200 text-emerald-800 text-xs sm:text-sm rounded-2xl font-semibold flex items-center gap-2">
-            <i class="fa-solid fa-circle-check text-emerald-600 text-base"></i>
-            <span>{{ session('status') }}</span>
-        </div>
-    @endif
-
     @if ($errors->any())
         <div class="p-4 bg-rose-50 border border-rose-200 text-rose-800 text-xs sm:text-sm rounded-2xl font-semibold space-y-1">
             <div class="flex items-center gap-2">
@@ -57,7 +50,15 @@
                         <tr class="hover:bg-slate-50/80 transition">
                             <td class="py-3.5 px-4">
                                 @if ($product->image_path)
-                                    <img src="{{ Storage::disk('public')->url($product->image_path) }}" alt="Gambar {{ $product->name }}" class="w-12 h-12 object-cover rounded-xl border border-slate-200">
+                                    <img
+                                        src="{{ asset('storage/' . ltrim($product->image_path, '/')) }}"
+                                        alt="Gambar {{ $product->name }}"
+                                        class="w-12 h-12 object-cover rounded-xl border border-slate-200"
+                                        onerror="this.onerror=null; this.classList.add('hidden'); this.nextElementSibling.classList.remove('hidden'); this.nextElementSibling.classList.add('flex');"
+                                    >
+                                    <div class="hidden w-12 h-12 rounded-xl border border-rose-200 bg-rose-50 text-rose-400 items-center justify-center" title="File gambar tidak ditemukan di storage">
+                                        <i class="fa-solid fa-image"></i>
+                                    </div>
                                 @else
                                     <div class="w-12 h-12 rounded-xl border border-slate-200 bg-slate-50 text-slate-400 flex items-center justify-center" title="Belum ada gambar">
                                         <i class="fa-solid fa-image"></i>
@@ -139,6 +140,26 @@
         @endif
     </div>
 </div>
+
+<!-- POP-UP MODAL NOTIFIKASI SUKSES -->
+@if (session('status'))
+    <div id="statusModal" onclick="if (event.target === this) closeStatusModal()" class="fixed inset-0 z-50 bg-slate-900/60 backdrop-blur-xs flex items-center justify-center p-4">
+        <div class="bg-white rounded-3xl border border-slate-200 shadow-2xl max-w-sm w-full p-6 text-center space-y-4">
+            <div class="w-14 h-14 mx-auto rounded-2xl bg-emerald-50 border border-emerald-200 text-emerald-600 flex items-center justify-center text-2xl">
+                <i class="fa-solid fa-circle-check"></i>
+            </div>
+            <div class="space-y-1">
+                <h3 class="text-base font-black text-slate-900">Berhasil!</h3>
+                <p class="text-xs sm:text-sm text-slate-600 font-medium leading-relaxed">{{ session('status') }}</p>
+            </div>
+            <div class="pt-1">
+                <button type="button" onclick="closeStatusModal()" class="w-full py-2.5 px-4 bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-bold rounded-xl transition shadow-md shadow-emerald-600/20 cursor-pointer">
+                    Oke, Mengerti
+                </button>
+            </div>
+        </div>
+    </div>
+@endif
 
 <!-- MODAL TAMBAH PRODUK -->
 <div id="createModal" class="fixed inset-0 z-50 hidden bg-slate-900/60 backdrop-blur-xs flex items-center justify-center p-4">
@@ -260,9 +281,15 @@
 </div>
 
 <script>
-    const publicStorageUrl = {{ Js::from(rtrim(Storage::disk('public')->url(''), '/')) }};
+    const publicStorageUrl = {{ Js::from(rtrim(asset('storage'), '/')) }};
     let editImageUrl = null;
-    let editImagePreviewObjectUrl = null;
+
+    function closeStatusModal() {
+        const statusModal = document.getElementById('statusModal');
+        if (statusModal) {
+            statusModal.remove();
+        }
+    }
 
     function openCreateModal() {
         document.getElementById('createModal').classList.remove('hidden');
@@ -282,8 +309,11 @@
         document.getElementById('edit_stock').value = product.stock;
         document.getElementById('edit_min_stock').value = product.min_stock;
         document.getElementById('edit_product_id').value = product.id;
+        document.getElementById('edit_image').value = '';
         document.getElementById('editForm').action = `{{ url('/admin/products') }}/${product.id}`;
-        setEditImagePreview(product.image_path ? `${publicStorageUrl}/${product.image_path}` : null);
+
+        const cleanPath = product.image_path ? String(product.image_path).replace(/^\/+/, '') : null;
+        setEditImagePreview(cleanPath ? `${publicStorageUrl}/${cleanPath}` : null);
         document.getElementById('editModal').classList.remove('hidden');
     }
 
@@ -292,11 +322,6 @@
         const noImage = document.getElementById('edit_no_image');
         const imageInput = document.getElementById('edit_image');
         const imageHelp = document.getElementById('edit_image_help');
-
-        if (editImagePreviewObjectUrl) {
-            URL.revokeObjectURL(editImagePreviewObjectUrl);
-            editImagePreviewObjectUrl = null;
-        }
 
         editImageUrl = imageUrl;
         imageInput.required = !imageUrl;
@@ -314,51 +339,80 @@
         }
     }
 
+    function readPreviewFile(file, onSuccess, onReset) {
+        if (!file) {
+            onReset();
+            return;
+        }
+
+        if (file.size > 2 * 1024 * 1024) {
+            alert('Ukuran gambar maksimal 2 MB.');
+            onReset();
+            return;
+        }
+
+        const reader = new FileReader();
+        reader.onload = (e) => onSuccess(e.target.result);
+        reader.onerror = () => onReset();
+        reader.readAsDataURL(file);
+    }
+
     document.getElementById('create_image').addEventListener('change', (event) => {
-        const [image] = event.target.files;
+        const input = event.target;
         const preview = document.getElementById('create_image_preview');
 
-        if (image) {
-            preview.src = URL.createObjectURL(image);
-            preview.classList.remove('hidden');
-        } else {
-            preview.classList.add('hidden');
-            preview.removeAttribute('src');
-        }
+        readPreviewFile(
+            input.files[0],
+            (dataUrl) => {
+                preview.src = dataUrl;
+                preview.classList.remove('hidden');
+            },
+            () => {
+                input.value = '';
+                preview.classList.add('hidden');
+                preview.removeAttribute('src');
+            }
+        );
     });
 
     document.getElementById('edit_image').addEventListener('change', (event) => {
-        const [image] = event.target.files;
+        const input = event.target;
         const preview = document.getElementById('edit_image_preview');
         const noImage = document.getElementById('edit_no_image');
         const imageHelp = document.getElementById('edit_image_help');
 
-        if (editImagePreviewObjectUrl) {
-            URL.revokeObjectURL(editImagePreviewObjectUrl);
-            editImagePreviewObjectUrl = null;
-        }
-
-        if (image) {
-            editImagePreviewObjectUrl = URL.createObjectURL(image);
-            preview.src = editImagePreviewObjectUrl;
-            preview.classList.remove('hidden');
-            noImage.classList.add('hidden');
-            noImage.classList.remove('flex');
-            imageHelp.textContent = 'Pratinjau gambar baru. Gambar ini akan menggantikan gambar produk saat disimpan.';
-            return;
-        }
-
-        setEditImagePreview(editImageUrl);
+        readPreviewFile(
+            input.files[0],
+            (dataUrl) => {
+                preview.src = dataUrl;
+                preview.classList.remove('hidden');
+                noImage.classList.add('hidden');
+                noImage.classList.remove('flex');
+                imageHelp.textContent = 'Pratinjau gambar baru. Gambar ini akan menggantikan gambar produk saat disimpan.';
+            },
+            () => {
+                input.value = '';
+                setEditImagePreview(editImageUrl);
+            }
+        );
     });
 
     function closeEditModal() {
         document.getElementById('editModal').classList.add('hidden');
     }
 
+    document.addEventListener('keydown', (event) => {
+        if (event.key === 'Escape') {
+            closeStatusModal();
+            closeCreateModal();
+            closeEditModal();
+        }
+    });
+
     @if (old('form_type') === 'create')
         openCreateModal();
     @elseif (old('form_type') === 'edit' && old('product_id'))
-        setEditImagePreview({{ Js::from($editingProduct?->image_path ? Storage::disk('public')->url($editingProduct->image_path) : null) }});
+        setEditImagePreview({{ Js::from($editingProduct?->image_path ? asset('storage/' . ltrim($editingProduct->image_path, '/')) : null) }});
         document.getElementById('editForm').action = `{{ url('/admin/products') }}/{{ old('product_id') }}`;
         document.getElementById('editModal').classList.remove('hidden');
     @endif

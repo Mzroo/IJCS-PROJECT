@@ -3,7 +3,7 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Katalog Produk & Sparepart - IJCS</title>
+    <title>Katalog Produk &amp; Sparepart - IJCS</title>
     @vite(['resources/css/app.css', 'resources/js/app.js'])
     <style>
         @view-transition {
@@ -21,17 +21,17 @@
         }
     </style>
 </head>
-<body class="bg-slate-50 text-slate-800 font-sans min-h-screen flex flex-col justify-between">
+<body class="bg-[#F4F7FC] text-[#102033] font-sans min-h-screen flex flex-col justify-between">
 
     <!-- NAVBAR GLASSMORPHISM (TOMBOL BERANDA DI KIRI) -->
-    <header class="bg-white/80 backdrop-blur-md border-b border-slate-200/60 sticky top-0 z-30 transition-all">
-        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 h-16 flex items-center justify-between">
+    <header class="bg-white/90 backdrop-blur-md border-b border-[#C6D4E6] sticky top-0 z-30 transition-all">
+        <div class="max-w-6xl mx-auto px-3 sm:px-6 lg:px-8 h-16 flex items-center justify-between">
             
             <!-- Tombol Kembali ke Beranda (Kiri) -->
             <a 
                 href="{{ route('public.home') }}#produk" 
                 data-smooth-nav
-                class="inline-flex items-center gap-2 px-3.5 py-2 rounded-xl bg-slate-100/80 hover:bg-sky-50 text-xs sm:text-sm font-bold text-slate-700 hover:text-sky-600 border border-slate-200/70 hover:border-sky-200 transition-all active:scale-95 group"
+                class="inline-flex items-center gap-2 px-3.5 py-2 rounded-xl bg-[#EEF3FA] hover:bg-[#DCE6F7] text-xs sm:text-sm font-bold text-[#102033] hover:text-[#1B4FBF] border border-[#C6D4E6] transition-all active:scale-95 group"
             >
                 <i class="fa-solid fa-arrow-left text-xs group-hover:-translate-x-0.5 transition-transform"></i>
                 <span>Beranda</span>
@@ -40,10 +40,10 @@
             <!-- Identitas Brand IJCS (Kanan) -->
             <a href="{{ route('public.home') }}" data-smooth-nav class="flex items-center gap-2.5 group">
                 <div class="text-right leading-tight">
-                    <span class="text-xs sm:text-sm font-black text-slate-900 tracking-tight block">KATALOG IJCS</span>
-                    <span class="text-[10px] font-medium text-slate-500 hidden sm:block">Indra Jaya Computer Service</span>
+                    <span class="text-xs sm:text-sm font-black text-[#102033] tracking-tight block">KATALOG IJCS</span>
+                    <span class="text-[10px] font-medium text-[#4B6078] hidden sm:block">Indra Jaya Computer Service</span>
                 </div>
-                <div class="w-8 h-8 sm:w-9 sm:h-9 bg-gradient-to-tr from-sky-400 to-blue-600 rounded-xl flex items-center justify-center text-white font-black text-xs sm:text-sm shadow-sm shadow-sky-500/20 group-hover:scale-105 transition-transform">
+                <div class="w-8 h-8 sm:w-9 sm:h-9 bg-[#1B4FBF] rounded-xl flex items-center justify-center text-white font-black text-xs sm:text-sm shadow-xs group-hover:scale-105 transition-transform">
                     IJ
                 </div>
             </a>
@@ -52,48 +52,48 @@
     </header>
 
     <!-- KONTEN UTAMA -->
-    <main class="max-w-7xl w-full mx-auto px-4 sm:px-6 lg:px-8 py-8 sm:py-12 flex-1 space-y-6 sm:space-y-8">
+    <main class="max-w-6xl w-full mx-auto px-3 sm:px-6 lg:px-8 py-7 sm:py-12 flex-1 space-y-6 sm:space-y-8">
 
         <!-- HEADER & FILTER -->
-        <div class="bg-white rounded-3xl border border-slate-200/80 p-5 sm:p-8 shadow-xs space-y-5">
-            <div class="flex flex-col md:flex-row md:items-end justify-between gap-4">
+        <div class="bg-white rounded-2xl sm:rounded-3xl border border-[#C6D4E6] p-4 sm:p-8 shadow-2xs space-y-5">
+            <div class="flex flex-col md:flex-row md:items-end justify-between gap-3 sm:gap-4">
                 <div>
-                    <span class="text-sky-600 font-bold text-xs uppercase tracking-wider block mb-1">
+                    <span class="text-[#1B4FBF] font-bold text-xs uppercase tracking-wider block mb-1">
                         Katalog Lengkap
                     </span>
-                    <h1 class="text-2xl sm:text-3xl font-black text-slate-900 tracking-tight">
-                        Sparepart & Aksesori Komputer
+                    <h1 class="text-xl sm:text-3xl font-black text-[#102033] tracking-tight">
+                        Sparepart &amp; Aksesori Komputer
                     </h1>
-                    <p class="text-xs sm:text-sm text-slate-500 mt-1">
+                    <p class="text-xs sm:text-sm text-[#4B6078] mt-1">
                         Klik produk untuk melihat detail spesifikasi sebelum diarahkan ke pembelian Shopee IJCS.
                     </p>
                 </div>
-                <span class="text-xs font-bold text-slate-500 shrink-0">
-                    Menampilkan <strong class="text-slate-900">{{ $products->total() }}</strong> produk
+                <span class="text-xs font-semibold text-[#4B6078] shrink-0">
+                    Menampilkan <strong class="text-[#102033]">{{ $products->total() }}</strong> produk
                 </span>
             </div>
 
-            <form action="{{ route('public.products.index') }}" method="GET" class="grid grid-cols-1 sm:grid-cols-12 gap-3 pt-2 border-t border-slate-100">
+            <form action="{{ route('public.products.index') }}" method="GET" class="grid grid-cols-1 sm:grid-cols-12 gap-2.5 sm:gap-3 pt-3 border-t border-[#E4ECF7]">
                 <div class="sm:col-span-6 relative">
-                    <i class="fa-solid fa-magnifying-glass text-slate-400 text-xs absolute left-3.5 top-1/2 -translate-y-1/2"></i>
+                    <i class="fa-solid fa-magnifying-glass text-[#8A9CB0] text-xs absolute left-3.5 top-1/2 -translate-y-1/2"></i>
                     <input 
                         type="text" 
                         name="q" 
                         value="{{ request('q') }}" 
                         placeholder="Cari nama produk atau kode (misal: SSD, RAM, Tinta)..." 
-                        class="w-full pl-9 pr-4 py-2.5 bg-slate-50 border border-slate-200 rounded-xl text-xs font-semibold text-slate-800 focus:ring-2 focus:ring-sky-500 focus:outline-none"
+                        class="w-full pl-9 pr-4 py-2.5 bg-[#F4F7FC] border border-[#C6D4E6] rounded-xl text-xs font-semibold text-[#102033] placeholder:text-[#8A9CB0] focus:border-[#1B4FBF] focus:bg-white focus:outline-none transition-colors"
                     >
                 </div>
 
                 <div class="sm:col-span-2">
-                    <select name="stok" class="w-full py-2.5 px-3 bg-slate-50 border border-slate-200 rounded-xl text-xs font-bold text-slate-700 focus:ring-2 focus:ring-sky-500 focus:outline-none">
+                    <select name="stok" class="w-full py-2.5 px-3 bg-[#F4F7FC] border border-[#C6D4E6] rounded-xl text-xs font-bold text-[#102033] focus:border-[#1B4FBF] focus:bg-white focus:outline-none transition-colors">
                         <option value="">Semua Stok</option>
                         <option value="ready" @selected(request('stok') === 'ready')>Ready Stock</option>
                     </select>
                 </div>
 
                 <div class="sm:col-span-2">
-                    <select name="urut" class="w-full py-2.5 px-3 bg-slate-50 border border-slate-200 rounded-xl text-xs font-bold text-slate-700 focus:ring-2 focus:ring-sky-500 focus:outline-none">
+                    <select name="urut" class="w-full py-2.5 px-3 bg-[#F4F7FC] border border-[#C6D4E6] rounded-xl text-xs font-bold text-[#102033] focus:border-[#1B4FBF] focus:bg-white focus:outline-none transition-colors">
                         <option value="">Terbaru</option>
                         <option value="termurah" @selected(request('urut') === 'termurah')>Harga Termurah</option>
                         <option value="termahal" @selected(request('urut') === 'termahal')>Harga Termahal</option>
@@ -101,11 +101,11 @@
                 </div>
 
                 <div class="sm:col-span-2 flex gap-2">
-                    <button type="submit" class="flex-1 bg-sky-600 hover:bg-sky-700 text-white font-bold text-xs py-2.5 px-4 rounded-xl transition cursor-pointer">
+                    <button type="submit" class="flex-1 bg-[#1B4FBF] hover:bg-[#143D99] text-white font-bold text-xs py-2.5 px-4 rounded-xl transition-colors cursor-pointer">
                         Terapkan
                     </button>
                     @if (request()->hasAny(['q', 'stok', 'urut']))
-                        <a href="{{ route('public.products.index') }}" class="px-3 py-2.5 bg-slate-100 hover:bg-slate-200 text-slate-600 rounded-xl text-xs font-bold flex items-center justify-center" title="Reset Filter">
+                        <a href="{{ route('public.products.index') }}" class="px-3 py-2.5 bg-[#EEF3FA] hover:bg-[#DCE6F7] text-[#4B6078] hover:text-[#1B4FBF] border border-[#C6D4E6] rounded-xl text-xs font-bold flex items-center justify-center transition-colors" title="Reset Filter">
                             <i class="fa-solid fa-rotate-left"></i>
                         </a>
                     @endif
@@ -114,7 +114,7 @@
         </div>
 
         <!-- GRID PRODUK: 2 KOLOM DI HP, 4 KOLOM DI DESKTOP -->
-        <div class="grid grid-cols-2 lg:grid-cols-4 gap-3.5 sm:gap-6">
+        <div class="grid grid-cols-2 lg:grid-cols-4 gap-2.5 sm:gap-5">
             @forelse ($products as $product)
                 @php
                     $cleanPath = $product->image_path ? ltrim($product->image_path, '/') : null;
@@ -129,18 +129,18 @@
                 <a 
                     href="{{ route('public.products.show', $product->code) }}" 
                     data-smooth-nav
-                    class="group flex flex-col bg-white rounded-2xl border border-slate-200/90 hover:border-sky-400 shadow-2xs hover:shadow-md overflow-hidden transition-all duration-300 text-left"
+                    class="group min-w-0 w-full flex flex-col bg-white rounded-2xl border border-[#C6D4E6] hover:border-[#1B4FBF] hover:-translate-y-0.5 hover:shadow-[0_14px_28px_-16px_rgba(27,79,191,0.32)] overflow-hidden transition-all duration-200 text-left focus-visible:outline-3 focus-visible:outline-[#1B4FBF] focus-visible:outline-offset-2"
                 >
-                    <!-- KOTAK FOTO PERSEGI FULL-BLEED TANPA ICON -->
-                    <div class="relative aspect-square w-full bg-[#F6F6F6] border-b border-slate-100 overflow-hidden">
+                    <!-- KOTAK FOTO PERSEGI TERKUNCI (TIDAK MELEBER KELUAR CARD) -->
+                    <div class="relative aspect-square w-full bg-[#F4F7FC] border-b border-[#E4ECF7] overflow-hidden flex items-center justify-center p-2 sm:p-3">
                         
                         <!-- Badge Pojok Kanan Atas -->
                         @if ($product->stock > 0)
-                            <span class="absolute top-2.5 right-2.5 sm:top-3 sm:right-3 z-10 bg-emerald-600 text-white text-[10px] font-bold tracking-wide px-2.5 py-0.5 rounded-md shadow-2xs">
+                            <span class="absolute top-2 right-2 sm:top-2.5 sm:right-2.5 z-10 bg-emerald-600 text-white text-[9px] sm:text-[10px] font-bold tracking-wide px-2 py-0.5 rounded-md shadow-2xs">
                                 Ready
                             </span>
                         @else
-                            <span class="absolute top-2.5 right-2.5 sm:top-3 sm:right-3 z-10 bg-rose-500 text-white text-[10px] font-bold tracking-wide px-2.5 py-0.5 rounded-md shadow-2xs">
+                            <span class="absolute top-2 right-2 sm:top-2.5 sm:right-2.5 z-10 bg-rose-600 text-white text-[9px] sm:text-[10px] font-bold tracking-wide px-2 py-0.5 rounded-md shadow-2xs">
                                 Pre-Order
                             </span>
                         @endif
@@ -149,45 +149,51 @@
                             <img 
                                 src="{{ $imageUrl }}" 
                                 alt="{{ $product->name }}" 
-                                class="w-full h-full object-cover object-center block group-hover:scale-105 transition-transform duration-500 ease-out"
-                                onerror="this.remove();"
+                                class="w-full h-full max-w-full max-h-full object-contain object-center block"
+                                onerror="this.style.display='none'; this.nextElementSibling.classList.remove('hidden');"
                             >
                         @endif
+
+                        <!-- Fallback Icon Jika Gambar Kosong / Error -->
+                        <div class="{{ $imageUrl ? 'hidden' : 'flex' }} flex-col items-center justify-center text-[#93A4B8] text-center">
+                            <i class="fa-solid fa-microchip text-2xl sm:text-3xl mb-1 text-[#B2C3D9]" aria-hidden="true"></i>
+                            <span class="text-[9px] sm:text-[10px] font-medium">Sparepart IJCS</span>
+                        </div>
                     </div>
 
-                    <!-- DETAIL TEKS & TOMBOL DETAIL DI DALAM CARD -->
-                    <div class="p-3 sm:p-4 flex-1 flex flex-col justify-between gap-2.5">
-                        <div class="space-y-1">
+                    <!-- DETAIL TEKS & TOMBOL DETAIL SEJAJAR -->
+                    <div class="p-2.5 sm:p-4 flex-1 min-w-0 flex flex-col justify-between gap-2 sm:gap-2.5">
+                        <div class="space-y-1 min-w-0">
                             <!-- Baris Kode Produk & Status Stok -->
-                            <div class="flex items-center gap-1.5 text-[10px] sm:text-[11px] font-mono text-slate-400">
+                            <div class="flex items-center gap-1 text-[9px] sm:text-[11px] font-mono text-[#4B6078] min-w-0">
                                 <span class="truncate">{{ $product->code }}</span>
-                                <span>&bull;</span>
+                                <span class="shrink-0">&bull;</span>
                                 <span class="shrink-0">Stok {{ $product->stock }}</span>
                             </div>
 
                             <!-- Nama Produk -->
-                            <h2 class="text-xs sm:text-sm font-medium text-slate-700 group-hover:text-slate-950 transition-colors line-clamp-1">
+                            <h2 class="text-xs sm:text-sm font-semibold text-[#102033] group-hover:text-[#1B4FBF] transition-colors truncate sm:whitespace-normal sm:line-clamp-2 leading-snug">
                                 {{ $product->name }}
                             </h2>
                         </div>
 
-                        <!-- Baris Harga & Tombol Detail -->
-                        <div class="pt-2.5 border-t border-slate-100 flex items-center justify-between gap-2">
-                            <p class="text-xs sm:text-sm font-bold text-slate-900 font-mono truncate">
+                        <!-- Baris Harga & Tombol Detail Sejajar -->
+                        <div class="pt-2 border-t border-[#E4ECF7] flex items-center justify-between gap-1.5 min-w-0">
+                            <p class="text-[11px] sm:text-sm font-bold text-[#102033] font-mono truncate min-w-0">
                                 Rp {{ number_format((float) $product->selling_price, 0, ',', '.') }}
                             </p>
 
-                            <span class="inline-flex items-center gap-1 px-2.5 py-1.5 rounded-lg bg-slate-900 group-hover:bg-sky-600 text-white text-[10px] sm:text-xs font-semibold transition-colors shrink-0">
+                            <span class="inline-flex items-center gap-1 px-2 sm:px-2.5 py-1 sm:py-1.5 rounded-lg bg-[#1B4FBF] group-hover:bg-[#143D99] text-white text-[10px] sm:text-xs font-semibold transition-colors shrink-0">
                                 <span>Detail</span>
-                                <i class="fa-solid fa-arrow-right text-[9px] group-hover:translate-x-0.5 transition-transform"></i>
+                                <i class="fa-solid fa-arrow-right text-[8px] sm:text-[9px] group-hover:translate-x-0.5 transition-transform" aria-hidden="true"></i>
                             </span>
                         </div>
                     </div>
                 </a>
             @empty
-                <div class="col-span-2 lg:col-span-4 text-center py-14 bg-white rounded-3xl border border-dashed border-slate-200 space-y-2">
-                    <p class="text-xs sm:text-sm font-bold text-slate-600">Produk tidak ditemukan.</p>
-                    <p class="text-xs text-slate-400">Coba kata kunci lain atau reset filter pencarian.</p>
+                <div class="col-span-2 lg:col-span-4 text-center py-14 bg-white rounded-3xl border border-dashed border-[#C6D4E6] space-y-2">
+                    <p class="text-xs sm:text-sm font-bold text-[#102033]">Produk tidak ditemukan.</p>
+                    <p class="text-xs text-[#4B6078]">Coba kata kunci lain atau reset filter pencarian.</p>
                 </div>
             @endforelse
         </div>
@@ -200,7 +206,7 @@
 
     </main>
 
-    <footer class="py-6 text-center text-xs text-slate-400 border-t border-slate-200/60 bg-white mt-12">
+    <footer class="py-6 text-center text-xs text-[#4B6078] border-t border-[#C6D4E6] bg-white mt-12">
         &copy; {{ date('Y') }} IJCS - Indra Jaya Computer Service
     </footer>
 

@@ -31,9 +31,6 @@
             $imageUrl = $cleanPath
                 ? (str_starts_with($cleanPath, 'http') ? $cleanPath : asset('storage/' . $cleanPath))
                 : null;
-
-            // Ganti URL di bawah dengan link toko utama Shopee IJCS milikmu
-            $shopeeStoreUrl = 'https://shopee.co.id/indrajayacomputerservice';
         @endphp
 
         <div class="bg-white rounded-3xl border border-slate-200/80 shadow-xs p-5 sm:p-8 lg:p-10">
@@ -83,39 +80,32 @@
                     <div class="pt-4 border-t border-slate-100 space-y-2">
                         <h2 class="text-xs font-black uppercase tracking-wider text-slate-400">Deskripsi & Spesifikasi</h2>
                         <div class="text-xs sm:text-sm text-slate-600 leading-relaxed whitespace-pre-line">
-                            {{ $product->description ?: 'Produk sparepart/aksesori original dari Indra Jaya Computer Service. Silakan kunjungi etalase Shopee IJCS untuk informasi varian dan pemesanan.' }}
+                            {{ $product->description ?: 'Produk sparepart/aksesori original dari Indra Jaya Computer Service.' }}
                         </div>
                     </div>
 
-                    <!-- TOMBOL AKSI SHOPEE (PRODUK & TOKO RESMI) -->
-                    <div class="pt-4 border-t border-slate-100 flex flex-col sm:flex-row gap-3">
-                        @if ($product->shopee_url)
+                    <!-- TOMBOL AKSI SHOPEE DINAMIS DARI INPUT ADMIN/OWNER -->
+                    <div class="pt-4 border-t border-slate-100">
+                        @if (filled($product->shopee_url))
                             <a 
                                 href="{{ $product->shopee_url }}" 
                                 target="_blank" 
                                 rel="noopener noreferrer"
-                                class="flex-1 bg-[#EE4D2D] hover:bg-[#d73211] text-white font-black text-xs sm:text-sm py-3.5 px-6 rounded-2xl shadow-lg shadow-orange-500/20 flex items-center justify-center gap-2.5 transition active:scale-95"
+                                class="w-full sm:w-auto inline-flex items-center justify-center gap-2.5 bg-[#EE4D2D] hover:bg-[#d73211] text-white font-black text-xs sm:text-sm py-3.5 px-7 rounded-2xl shadow-lg shadow-orange-500/20 transition active:scale-95"
                             >
                                 <!-- Ikon Tas Belanja Shopee -->
                                 <svg class="w-4 h-4 fill-current shrink-0" viewBox="0 0 24 24" aria-hidden="true">
                                     <path d="M12 2a4 4 0 0 0-4 4H5.2A1.2 1.2 0 0 0 4 7.1L3 20.6A1.4 1.4 0 0 0 4.4 22h15.2a1.4 1.4 0 0 0 1.4-1.4L20 7.1A1.2 1.2 0 0 0 18.8 6H16a4 4 0 0 0-4-4zm0 1.8A2.2 2.2 0 0 1 14.2 6H9.8A2.2 2.2 0 0 1 12 3.8zm.1 6.4c1.7 0 3 .7 3.6 1.5l-1.1 1.1c-.5-.6-1.4-1.1-2.5-1.1-1.2 0-2 .5-2 1.3 0 .8.8 1.1 2.2 1.4 2 .4 3.5 1.1 3.5 2.9 0 1.8-1.5 3-3.8 3-1.9 0-3.3-.7-4.1-1.7l1.2-1.1c.6.8 1.6 1.3 2.9 1.3 1.3 0 2.1-.6 2.1-1.4 0-.8-.7-1.1-2.2-1.5-1.9-.4-3.5-1-3.5-2.8 0-1.7 1.5-2.9 3.7-2.9z"/>
                                 </svg>
                                 <span>Beli Produk di Shopee</span>
+                                <i class="fa-solid fa-arrow-up-right-from-square text-[11px] opacity-80"></i>
                             </a>
+                        @else
+                            <div class="w-full sm:w-auto inline-flex items-center justify-center gap-2 bg-slate-100 text-slate-500 border border-slate-200 font-bold text-xs sm:text-sm py-3.5 px-6 rounded-2xl">
+                                <i class="fa-solid fa-store-slash text-slate-400"></i>
+                                <span>Link Shopee belum tersedia untuk produk ini</span>
+                            </div>
                         @endif
-
-                        <a 
-                            href="{{ $shopeeStoreUrl }}" 
-                            target="_blank" 
-                            rel="noopener noreferrer"
-                            class="{{ $product->shopee_url ? 'sm:w-auto bg-orange-50 hover:bg-orange-100 text-[#EE4D2D] border border-orange-200' : 'flex-1 bg-[#EE4D2D] hover:bg-[#d73211] text-white shadow-lg shadow-orange-500/20' }} font-bold text-xs sm:text-sm py-3.5 px-6 rounded-2xl flex items-center justify-center gap-2.5 transition active:scale-95"
-                        >
-                            <!-- Ikon Toko / Shopee -->
-                            <svg class="w-4 h-4 fill-current shrink-0" viewBox="0 0 24 24" aria-hidden="true">
-                                <path d="M12 2a4 4 0 0 0-4 4H5.2A1.2 1.2 0 0 0 4 7.1L3 20.6A1.4 1.4 0 0 0 4.4 22h15.2a1.4 1.4 0 0 0 1.4-1.4L20 7.1A1.2 1.2 0 0 0 18.8 6H16a4 4 0 0 0-4-4zm0 1.8A2.2 2.2 0 0 1 14.2 6H9.8A2.2 2.2 0 0 1 12 3.8zm.1 6.4c1.7 0 3 .7 3.6 1.5l-1.1 1.1c-.5-.6-1.4-1.1-2.5-1.1-1.2 0-2 .5-2 1.3 0 .8.8 1.1 2.2 1.4 2 .4 3.5 1.1 3.5 2.9 0 1.8-1.5 3-3.8 3-1.9 0-3.3-.7-4.1-1.7l1.2-1.1c.6.8 1.6 1.3 2.9 1.3 1.3 0 2.1-.6 2.1-1.4 0-.8-.7-1.1-2.2-1.5-1.9-.4-3.5-1-3.5-2.8 0-1.7 1.5-2.9 3.7-2.9z"/>
-                            </svg>
-                            <span>{{ $product->shopee_url ? 'Kunjungi Toko Shopee' : 'Beli di Toko Shopee IJCS' }}</span>
-                        </a>
                     </div>
                 </div>
 
