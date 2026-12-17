@@ -112,27 +112,5 @@
             </a>
         @endif
 
-        <!-- SECTION 3: PENGATURAN SYSTEM (KHUSUS OWNER & ADMIN) -->
-        @if (in_array(auth()->user()->role ?? '', ['owner', 'admin']))
-            <div class="h-4 mt-6 mb-2 flex items-center">
-                <p 
-                    :class="sidebarCollapsed ? 'block md:hidden' : 'block'"
-                    class="px-3 text-[10px] font-bold text-slate-500 uppercase tracking-wider whitespace-nowrap transition-all duration-200"
-                >
-                    Pengaturan
-                </p>
-            </div>
-
-            <a
-                href="#" 
-                :class="sidebarCollapsed ? 'justify-start md:justify-center px-3 md:px-0' : 'px-3'" 
-                class="flex items-center space-x-3 py-2.5 rounded-xl text-sm font-medium hover:bg-slate-800 hover:text-white text-slate-400 transition-all duration-200 group" 
-                title="Pengaturan Toko"
-            >
-                <i class="fa-solid fa-gear w-5 text-center group-hover:text-sky-400 shrink-0 text-base transition-colors"></i>
-                <span :class="sidebarCollapsed ? 'inline md:hidden' : 'inline'" class="whitespace-nowrap transition-all duration-200">Pengaturan Toko</span>
-            </a>
-        @endif
-
     </nav>
 </aside>

@@ -113,7 +113,7 @@
         }
     }"
     @keydown.escape.window="showResultModal = false; if (showScanner) stopScanner()"
-    class="relative overflow-hidden bg-[#E4ECF7] text-[#102033] min-h-[calc(100vh-4rem)] flex items-center justify-center px-4 sm:px-6 lg:px-8 py-12 sm:py-16 border-b border-[#C6D4E6]"
+    class="scroll-mt-16 md:scroll-mt-24 relative overflow-hidden bg-[#E4ECF7] text-[#102033] w-full min-h-[calc(100dvh-4rem)] md:min-h-[calc(100vh-6rem)] py-10 md:py-10 flex flex-col justify-center border-b border-[#C6D4E6]"
 >
     <!-- LAYER 1: GAMBAR PERANGKAT KERAS TRANSPARAN DI BELAKANG -->
     <div
@@ -123,100 +123,104 @@
     ></div>
 
     <!-- LAYER 2: GRADASI SPOTLIGHT TENGAH AGAR JUDUL & CARD TETAP FOKUS -->
+    <!-- LAYER 1: GAMBAR PERANGKAT KERAS (LEVEL SETENGAH) -->
     <div
         aria-hidden="true"
-        class="pointer-events-none absolute inset-0 bg-[radial-gradient(ellipse_75%_65%_at_50%_50%,rgba(228,236,247,0.92)_0%,rgba(228,236,247,0.68)_55%,rgba(228,236,247,0.45)_100%)]"
+        class="pointer-events-none absolute inset-0 bg-cover bg-center bg-no-repeat opacity-[0.22] mix-blend-multiply"
+        style="background-image: url('{{ asset('assets/img/hero-hardware.jpeg') }}');"
+    ></div>
+
+    <!-- LAYER 2: GRADASI SPOTLIGHT TENGAH (SEIMBANG) -->
+    <div
+        aria-hidden="true"
+        class="pointer-events-none absolute inset-0 bg-[radial-gradient(ellipse_75%_65%_at_50%_50%,rgba(228,236,247,0.82)_0%,rgba(228,236,247,0.52)_55%,rgba(228,236,247,0.28)_100%)]"
     ></div>
 
     <!-- KONTEN UTAMA HERO (Z-10) -->
-    <div class="relative z-10 w-full max-w-3xl mx-auto text-center">
+    <div class="relative z-10 w-full max-w-6xl mx-auto px-4 sm:px-6 lg:px-8">
+        <div class="w-full max-w-3xl mx-auto text-center">
 
-        <!-- LABEL KONTEKS SINGKAT (DM MONO) -->
-        {{-- <p class="trk-mono inline-flex items-center gap-2 text-[11px] sm:text-xs font-medium uppercase tracking-[0.14em] text-[#163E96] bg-white/80 backdrop-blur-xs border border-[#C6D4E6] px-3.5 py-1 rounded-full">
-            <span class="h-1.5 w-1.5 rounded-full bg-[#1B4FBF]"></span>
-            <span>Servis Laptop, PC &amp; Printer</span>
-        </p> --}}
+            <!-- JUDUL UTAMA 2 BARIS DENGAN TRACKING KETAT -->
+            <h1 class="text-[1.85rem] sm:text-5xl lg:text-[3.35rem] font-bold tracking-[-0.025em] leading-[1.12] text-[#102033]">
+                Mau Cek Laptop &amp; Printer?
+                <span class="block text-[#1B4FBF] mt-1">Pantau Progresnya Langsung!</span>
+            </h1>
 
-        <!-- JUDUL UTAMA 2 BARIS DENGAN TRACKING KETAT -->
-        <h1 class="mt-4 text-[1.85rem] sm:text-5xl lg:text-[3.35rem] font-bold tracking-[-0.025em] leading-[1.12] text-[#102033]">
-            Mau Cek Laptop &amp; Printer?
-            <span class="block text-[#1B4FBF] mt-1">Pantau Progresnya Langsung!</span>
-        </h1>
+            <!-- SUBJUDUL YANG TENANG & MUDAH DIBACA -->
+            <p class="mt-3.5 sm:mt-4 text-[15px] sm:text-[17px] text-[#33465C] max-w-xl mx-auto leading-[1.6] font-normal">
+                Masukkan nomor nota atau scan QR Code pada nota perbaikan untuk melihat hasil diagnosa teknisi dan kesiapan pengambilan unit.
+            </p>
 
-        <!-- SUBJUDUL YANG TENANG & MUDAH DIBACA -->
-        <p class="mt-3.5 sm:mt-4 text-[15px] sm:text-[17px] text-[#33465C] max-w-xl mx-auto leading-[1.6] font-normal">
-            Masukkan nomor nota atau scan QR Code pada nota perbaikan untuk melihat hasil diagnosa teknisi dan kesiapan pengambilan unit.
-        </p>
+            <!-- CARD KHUSUS AREA INPUT & AKSI PELACAKAN -->
+            <div class="mt-6 sm:mt-8 max-w-2xl mx-auto bg-white/95 backdrop-blur-xs rounded-2xl sm:rounded-3xl border border-[#C6D4E6] p-3.5 sm:p-6 shadow-[0_16px_36px_-20px_rgba(27,79,191,0.32)]">
+                
+                <form @submit.prevent="submitTracking()" id="tracking-form" novalidate>
+                    @csrf
 
-        <!-- CARD KHUSUS AREA INPUT & AKSI PELACAKAN -->
-        <div class="mt-6 sm:mt-9 max-w-2xl mx-auto bg-white/95 backdrop-blur-xs rounded-2xl sm:rounded-3xl border border-[#C6D4E6] p-3.5 sm:p-6 shadow-[0_16px_36px_-20px_rgba(27,79,191,0.32)]">
-            
-            <form @submit.prevent="submitTracking()" id="tracking-form" novalidate>
-                @csrf
+                    <div class="flex flex-col sm:flex-row items-stretch gap-2.5 sm:gap-3">
+                        <!-- KOTAK INPUT + TOMBOL QR DI DALAM -->
+                        <div class="relative flex-1 flex items-center">
+                            <input
+                                id="ticket_number"
+                                type="text"
+                                name="ticket_number"
+                                x-model="ticket"
+                                @input="ticket = ticket.toUpperCase(); errorMessage = ''"
+                                placeholder="Contoh: TK-TL7MIKIGN"
+                                autocomplete="off"
+                                autocapitalize="characters"
+                                spellcheck="false"
+                                aria-label="Nomor nota servis"
+                                aria-describedby="ticket-error"
+                                class="trk-mono w-full rounded-xl sm:rounded-2xl border-2 border-[#C6D4E6] bg-[#F4F7FC] pl-3.5 sm:pl-5 pr-24 sm:pr-14 py-3.5 sm:py-4 text-sm sm:text-base font-medium tracking-[0.04em] text-[#102033] placeholder:font-sans placeholder:font-normal placeholder:tracking-normal placeholder:text-[#8A9CB0] focus:border-[#1B4FBF] focus:bg-white transition-colors"
+                            >
 
-                <div class="flex flex-col sm:flex-row items-stretch gap-2.5 sm:gap-3">
-                    <!-- KOTAK INPUT + TOMBOL QR DI DALAM -->
-                    <div class="relative flex-1 flex items-center">
-                        <input
-                            id="ticket_number"
-                            type="text"
-                            name="ticket_number"
-                            x-model="ticket"
-                            @input="ticket = ticket.toUpperCase(); errorMessage = ''"
-                            placeholder="Contoh: TK-TL7MIKIGN"
-                            autocomplete="off"
-                            autocapitalize="characters"
-                            spellcheck="false"
-                            aria-label="Nomor nota servis"
-                            aria-describedby="ticket-error"
-                            class="trk-mono w-full rounded-xl sm:rounded-2xl border-2 border-[#C6D4E6] bg-[#F4F7FC] pl-3.5 sm:pl-5 pr-24 sm:pr-14 py-3.5 sm:py-4 text-sm sm:text-base font-medium tracking-[0.04em] text-[#102033] placeholder:font-sans placeholder:font-normal placeholder:tracking-normal placeholder:text-[#8A9CB0] focus:border-[#1B4FBF] focus:bg-white transition-colors"
-                        >
+                            <!-- TOMBOL SCAN QR DI DALAM INPUT -->
+                            <button
+                                type="button"
+                                @click="startScanner()"
+                                title="Scan QR Code di Nota"
+                                aria-label="Scan QR Code di Nota"
+                                class="absolute right-1.5 sm:right-2 h-9 sm:h-11 px-2.5 sm:px-0 sm:w-11 rounded-lg sm:rounded-xl bg-[#F7C948] hover:bg-[#EDBB2F] border border-[#E0B12B] text-[#14212C] flex items-center justify-center gap-1.5 transition-colors cursor-pointer active:scale-95"
+                            >
+                                <i class="fa-solid fa-qrcode text-sm sm:text-lg" aria-hidden="true"></i>
+                                <span class="sm:hidden text-xs font-bold tracking-tight">Scan</span>
+                            </button>
+                        </div>
 
-                        <!-- TOMBOL SCAN QR DI DALAM INPUT -->
+                        <!-- TOMBOL SUBMIT DI SEBELAH KANAN -->
                         <button
-                            type="button"
-                            @click="startScanner()"
-                            title="Scan QR Code di Nota"
-                            aria-label="Scan QR Code di Nota"
-                            class="absolute right-1.5 sm:right-2 h-9 sm:h-11 px-2.5 sm:px-0 sm:w-11 rounded-lg sm:rounded-xl bg-[#F7C948] hover:bg-[#EDBB2F] border border-[#E0B12B] text-[#14212C] flex items-center justify-center gap-1.5 transition-colors cursor-pointer active:scale-95"
+                            type="submit"
+                            :disabled="isLoading"
+                            class="shrink-0 inline-flex items-center justify-center gap-2 rounded-xl sm:rounded-2xl bg-[#1B4FBF] hover:bg-[#143D99] px-7 py-3.5 sm:py-4 font-semibold tracking-[-0.01em] text-[15px] sm:text-base text-white transition-colors cursor-pointer disabled:opacity-70 disabled:cursor-wait active:scale-95"
                         >
-                            <i class="fa-solid fa-qrcode text-sm sm:text-lg" aria-hidden="true"></i>
-                            <span class="sm:hidden text-xs font-bold tracking-tight">Scan</span>
+                            <i class="fa-solid text-xs sm:text-sm" :class="isLoading ? 'fa-spinner animate-spin' : 'fa-magnifying-glass'" aria-hidden="true"></i>
+                            <span x-text="isLoading ? 'Mencari…' : 'Cek Status'"></span>
                         </button>
                     </div>
 
-                    <!-- TOMBOL SUBMIT DI SEBELAH KANAN -->
-                    <button
-                        type="submit"
-                        :disabled="isLoading"
-                        class="shrink-0 inline-flex items-center justify-center gap-2 rounded-xl sm:rounded-2xl bg-[#1B4FBF] hover:bg-[#143D99] px-7 py-3.5 sm:py-4 font-semibold tracking-[-0.01em] text-[15px] sm:text-base text-white transition-colors cursor-pointer disabled:opacity-70 disabled:cursor-wait active:scale-95"
-                    >
-                        <i class="fa-solid text-xs sm:text-sm" :class="isLoading ? 'fa-spinner animate-spin' : 'fa-magnifying-glass'" aria-hidden="true"></i>
-                        <span x-text="isLoading ? 'Mencari…' : 'Cek Status'"></span>
-                    </button>
-                </div>
+                    <!-- PESAN ERROR JIKA TIKET TIDAK DITEMUKAN -->
+                    <p
+                        id="ticket-error"
+                        x-show="errorMessage"
+                        x-text="errorMessage"
+                        role="alert"
+                        class="mt-3 rounded-xl bg-[#FBE9E7] border border-[#E7B3AC] px-3.5 py-2 text-xs sm:text-sm font-medium text-[#8A2A1E] text-left"
+                        style="display: none;"
+                    ></p>
+                </form>
 
-                <!-- PESAN ERROR JIKA TIKET TIDAK DITEMUKAN -->
-                <p
-                    id="ticket-error"
-                    x-show="errorMessage"
-                    x-text="errorMessage"
-                    role="alert"
-                    class="mt-3 rounded-xl bg-[#FBE9E7] border border-[#E7B3AC] px-3.5 py-2 text-xs sm:text-sm font-medium text-[#8A2A1E] text-left"
-                    style="display: none;"
-                ></p>
-            </form>
+                <!-- TEKS BANTUAN LUPA NOTA DI DALAM CARD -->
+                <p class="mt-3.5 sm:mt-4 pt-3 sm:pt-3.5 border-t border-[#E6EEF8] text-xs sm:text-sm text-[#4B6078]">
+                    Lupa nomor nota?
+                    <a href="https://wa.me/6281234567890" target="_blank" rel="noopener noreferrer" class="font-semibold text-[#1B4FBF] underline underline-offset-2 hover:text-[#12379A]">
+                        Hubungi WhatsApp Admin IJCS.
+                    </a>
+                </p>
 
-            <!-- TEKS BANTUAN LUPA NOTA DI DALAM CARD -->
-            <p class="mt-3.5 sm:mt-4 pt-3 sm:pt-3.5 border-t border-[#E6EEF8] text-xs sm:text-sm text-[#4B6078]">
-                Lupa nomor nota?
-                <a href="https://wa.me/6281234567890" target="_blank" rel="noopener noreferrer" class="font-semibold text-[#1B4FBF] underline underline-offset-2 hover:text-[#12379A]">
-                    Hubungi WhatsApp Admin IJCS.
-                </a>
-            </p>
+            </div>
 
         </div>
-
     </div>
 
     <!-- MODAL KAMERA SCANNER QR -->

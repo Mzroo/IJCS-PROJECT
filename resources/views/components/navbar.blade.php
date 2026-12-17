@@ -54,12 +54,14 @@
                     <a href="{{ route('public.home') }}#tracking" class="h-full flex items-center text-white/90 hover:text-white border-b-2 border-transparent hover:border-[#F7C948] transition-colors">
                         Cek Status
                     </a>
-                    <a href="{{ route('public.home') }}#produk" class="h-full flex items-center text-white/90 hover:text-white border-b-2 border-transparent hover:border-[#F7C948] transition-colors">
-                        Sparepart
-                    </a>
+
                     <a href="{{ route('public.home') }}#layanan" class="h-full flex items-center text-white/90 hover:text-white border-b-2 border-transparent hover:border-[#F7C948] transition-colors">
                         Alur &amp; Layanan
                     </a>
+                    <a href="{{ route('public.home') }}#produk" class="h-full flex items-center text-white/90 hover:text-white border-b-2 border-transparent hover:border-[#F7C948] transition-colors">
+                        Sparepart
+                    </a>
+            
                     <a href="{{ route('public.home') }}#biaya" class="h-full flex items-center text-white/90 hover:text-white border-b-2 border-transparent hover:border-[#F7C948] transition-colors">
                         Tarif Biaya
                     </a>
@@ -108,13 +110,15 @@
                 <i class="fa-solid fa-magnifying-glass w-4 text-center text-[#F7C948]" aria-hidden="true"></i>
                 <span>Cek Status Servis</span>
             </a>
-            <a href="{{ route('public.home') }}#produk" @click="open = false" class="flex items-center gap-2.5 px-3 py-2.5 rounded-xl text-white/90 hover:text-white hover:bg-white/10 font-semibold text-sm transition-colors">
-                <i class="fa-solid fa-microchip w-4 text-center text-[#F7C948]" aria-hidden="true"></i>
-                <span>Sparepart &amp; Aksesori</span>
-            </a>
+
             <a href="{{ route('public.home') }}#layanan" @click="open = false" class="flex items-center gap-2.5 px-3 py-2.5 rounded-xl text-white/90 hover:text-white hover:bg-white/10 font-semibold text-sm transition-colors">
                 <i class="fa-solid fa-screwdriver-wrench w-4 text-center text-[#F7C948]" aria-hidden="true"></i>
                 <span>Alur &amp; Layanan</span>
+            </a>
+
+            <a href="{{ route('public.home') }}#produk" @click="open = false" class="flex items-center gap-2.5 px-3 py-2.5 rounded-xl text-white/90 hover:text-white hover:bg-white/10 font-semibold text-sm transition-colors">
+                <i class="fa-solid fa-microchip w-4 text-center text-[#F7C948]" aria-hidden="true"></i>
+                <span>Sparepart &amp; Aksesori</span>
             </a>
             <a href="{{ route('public.home') }}#biaya" @click="open = false" class="flex items-center gap-2.5 px-3 py-2.5 rounded-xl text-white/90 hover:text-white hover:bg-white/10 font-semibold text-sm transition-colors">
                 <i class="fa-solid fa-tags w-4 text-center text-[#F7C948]" aria-hidden="true"></i>

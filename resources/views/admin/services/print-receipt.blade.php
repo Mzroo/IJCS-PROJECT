@@ -9,30 +9,30 @@
     @vite(['resources/css/app.css', 'resources/js/app.js'])
 
     <style>
-        /* ATURAN KHUSUS SAAT DICETAK PRINTER / DIPRINT BROWSER */
+        /* ATURAN KHUSUS SAAT DICETAK PRINTER / SAVE AS PDF */
+        @page {
+            margin: 12mm 14mm;
+        }
+
         @media print {
-            /* Sembunyikan semua elemen di luar nota */
             .no-print {
                 display: none !important;
             }
-            body {
+            html, body {
                 background-color: #ffffff !important;
                 padding: 0 !important;
                 margin: 0 !important;
+                display: block !important;
             }
-            /* Hilangkan garis/shadow web agar murni jadi kertas nota thermal */
+            /* Jaga lebar nota tetap rapi seperti struk & beri padding dalam agar tidak mepet tepi */
             .receipt-card {
                 box-shadow: none !important;
-                border: none !important;
-                border-radius: 0 !important;
+                border: 1px dashed #cbd5e1 !important;
+                border-radius: 12px !important;
                 width: 100% !important;
-                max-width: 100% !important;
-                padding: 0 !important;
-                margin: 0 !important;
-            }
-            /* Set margin kertas thermal printer ke nol */
-            @page {
-                margin: 0;
+                max-width: 380px !important;
+                padding: 20px 22px !important;
+                margin: 0 auto !important;
             }
         }
     </style>
@@ -54,26 +54,26 @@
     </div>
 
     <!-- TAMPILAN KERTAS NOTA FISIK (BENTUK LEMBARAN STRUK) -->
-    <div class="receipt-card w-full max-w-sm bg-white p-6 rounded-2xl shadow-xl border border-slate-200/80 space-y-3.5 my-auto">
+    <div class="receipt-card w-full max-w-sm bg-white px-6 py-6 rounded-2xl shadow-xl border border-slate-200/80 space-y-3.5 my-auto">
         
         <!-- HEADER TOKO -->
         <div class="text-center space-y-0.5 border-b border-dashed border-slate-300 pb-3">
             <h1 class="text-base font-black tracking-wider text-slate-900">INDRA JAYA COMPUTER</h1>
-            <p class="text-[10px] text-slate-500 leading-tight">Spesialis Servis Laptop & Komputer<br>Muara Gembong, Bekasi</p>
+            <p class="text-[10px] text-slate-500 leading-tight">Spesialis Servis Laptop &amp; Komputer<br>Muara Gembong, Bekasi</p>
             <p class="text-[10px] font-bold text-slate-700 pt-0.5">WA: 0812-3456-7890</p>
         </div>
 
         <!-- INFO TIKET & TANGGAL -->
         <div class="text-xs space-y-1 border-b border-dashed border-slate-300 pb-2.5">
-            <div class="flex justify-between items-center">
+            <div class="flex justify-between items-center gap-3">
                 <span class="text-slate-500">No. Tiket:</span>
                 <span class="font-bold font-mono text-sky-600 text-xs">{{ $service->ticket_number }}</span>
             </div>
-            <div class="flex justify-between items-center">
+            <div class="flex justify-between items-center gap-3">
                 <span class="text-slate-500">Tanggal:</span>
                 <span class="text-slate-800">{{ $service->created_at->format('d/m/Y H:i') }}</span>
             </div>
-            <div class="flex justify-between items-center">
+            <div class="flex justify-between items-center gap-3">
                 <span class="text-slate-500">Penerima (Kasir):</span>
                 <span class="text-slate-800 font-medium">{{ $service->creator->name ?? 'Admin' }}</span>
             </div>
@@ -82,21 +82,21 @@
         <!-- INFORMASI PELANGGAN -->
         <div class="text-xs space-y-1 border-b border-dashed border-slate-300 pb-2.5">
             <div class="font-bold text-slate-900 uppercase mb-0.5 text-[10px] tracking-wider">Data Pelanggan</div>
-            <div class="flex justify-between items-center">
+            <div class="flex justify-between items-center gap-3">
                 <span class="text-slate-500">Nama:</span>
-                <span class="font-bold text-slate-800">{{ $service->customer->name }}</span>
+                <span class="font-bold text-slate-800 text-right">{{ $service->customer->name }}</span>
             </div>
-            <div class="flex justify-between items-center">
+            <div class="flex justify-between items-center gap-3">
                 <span class="text-slate-500">No. HP:</span>
-                <span class="text-slate-800">{{ $service->customer->phone }}</span>
+                <span class="text-slate-800 font-mono">{{ $service->customer->phone }}</span>
             </div>
         </div>
 
         <!-- DETAIL PERANGKAT & QR CODE BERDAMPINGAN -->
         <div class="border-b border-dashed border-slate-300 pb-3">
-            <div class="font-bold text-slate-900 uppercase text-[10px] mb-1.5 tracking-wider">Detail Perangkat & Tracking</div>
+            <div class="font-bold text-slate-900 uppercase text-[10px] mb-1.5 tracking-wider">Detail Perangkat &amp; Tracking</div>
             
-            <div class="grid grid-cols-3 gap-2 items-start">
+            <div class="grid grid-cols-3 gap-3 items-start">
                 <!-- KOLOM KIRI (2 SPAN): TIPE & KELUHAN -->
                 <div class="col-span-2 space-y-1.5 text-xs">
                     <div>
@@ -125,7 +125,7 @@
                         $trackingUrl = url('/track/' . $service->tracking_token);
                         $qrApi = "https://api.qrserver.com/v1/create-qr-code/?size=150x150&data=" . urlencode($trackingUrl);
                     @endphp
-                    <div class="p-1 bg-white border border-slate-200 rounded-lg shadow-xs">
+                    <div class="p-1.5 bg-white border border-slate-200 rounded-lg shadow-xs">
                         <img 
                             src="{{ $qrApi }}" 
                             alt="QR Code Tracking" 

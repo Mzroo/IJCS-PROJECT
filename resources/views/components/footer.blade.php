@@ -1,12 +1,12 @@
 <footer 
     id="ijcs-footer" 
     style="border-top-left-radius: 2rem; border-top-right-radius: 2rem; transition: border-radius 0.35s ease;"
-    class="bg-slate-900 text-gray-300 pt-12 sm:pt-16 pb-8 border-t border-slate-800"
+    class="scroll-mt-16 md:scroll-mt-24 w-full min-h-[calc(100dvh-4rem)] md:min-h-[calc(100vh-6rem)] bg-slate-900 text-gray-300 pt-12 sm:pt-16 pb-8 border-t border-slate-800 flex flex-col justify-between"
 >
-    <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+    <div class="w-full max-w-6xl mx-auto px-4 sm:px-6 lg:px-8 flex-1 flex flex-col justify-between">
         
-        <!-- GRID FOOTER UTAMA -->
-        <div class="grid grid-cols-1 lg:grid-cols-12 gap-8 lg:gap-12 pb-10 border-b border-slate-800">
+        <!-- GRID FOOTER UTAMA (RATA TENGAH VERTIKAL DI RUANG UTAMA) -->
+        <div class="my-auto grid grid-cols-1 lg:grid-cols-12 gap-8 lg:gap-12 py-8 border-b border-slate-800">
             
             <!-- COL 1: BRANDING & DESKRIPSI TOKO (COL 5 DESKTOP) -->
             <div class="lg:col-span-5 space-y-4">

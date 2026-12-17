@@ -41,12 +41,16 @@ class LoginController extends Controller
         // Check 2: Regenerasi ID sesi untuk mencegah Session Fixation Attack
         $request->session()->regenerate();
 
-        // Check 3: Pengalihan berdasarkan Hak Akses / Role
+        $welcomeMessage = 'Selamat datang kembali, ' . $user->name . '!';
+
+        // Check 3: Pengalihan berdasarkan Hak Akses / Role + Flash Pop-up
         if (in_array($user->role, ['owner', 'admin'])) {
-            return redirect()->intended('/admin/dashboard');
+            return redirect()->intended('/admin/dashboard')
+                ->with('login_success', $welcomeMessage);
         }
 
-        return redirect()->intended('/admin/services');
+        return redirect()->intended('/admin/services')
+            ->with('login_success', $welcomeMessage);
     }
 
     public function logout(Request $request): RedirectResponse

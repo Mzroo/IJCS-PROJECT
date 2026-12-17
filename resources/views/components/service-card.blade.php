@@ -1,18 +1,17 @@
-<section id="layanan" x-data="{ activeIndex: 0 }" class="py-20 md:py-28 bg-gradient-to-b from-slate-50 via-gray-50 to-sky-50/50 relative overflow-hidden">
+<section id="layanan" x-data="{ activeIndex: 0 }" class="scroll-mt-24 w-full min-h-[calc(100vh-6rem)] py-14 md:py-10 flex flex-col justify-center bg-gradient-to-b from-slate-50 via-gray-50 to-sky-50/50 relative overflow-hidden">
     
     <!-- AKSEN GLOW HALUS BACKGROUND -->
     <div class="absolute -top-40 -right-40 w-96 h-96 bg-sky-200/30 rounded-full blur-3xl pointer-events-none"></div>
     <div class="absolute -bottom-40 -left-40 w-96 h-96 bg-blue-200/20 rounded-full blur-3xl pointer-events-none"></div>
 
-    <div class="relative max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+    <div class="relative w-full max-w-6xl mx-auto px-4 sm:px-6 lg:px-8">
         
         <!-- HEADER SECTION -->
-        <div class="text-center max-w-2xl mx-auto mb-12 lg:mb-16">
-      
-            <h2 class="text-3xl sm:text-4xl font-black text-gray-900 tracking-tight mt-3">
+        <div class="text-center max-w-2xl mx-auto mb-8 lg:mb-10">
+            <h2 class="text-3xl sm:text-4xl font-black text-gray-900 tracking-tight">
                 Spesialis Perbaikan Perangkat
             </h2>
-            <p class="mt-2.5 text-gray-600 text-sm sm:text-base leading-relaxed">
+            <p class="mt-2 text-gray-600 text-sm sm:text-base leading-relaxed">
                 Penanganan cepat, transparan, dan menggunakan sparepart berkualitas dengan garansi toko.
             </p>
         </div>
@@ -30,15 +29,15 @@
                     const cardWidth = container.firstElementChild.offsetWidth;
                     activeIndex = Math.round(container.scrollLeft / cardWidth);
                 "
-                class="flex md:grid md:grid-cols-3 gap-6 lg:gap-8 overflow-x-auto snap-x snap-mandatory pb-8 md:pb-12 -mx-4 px-4 md:mx-0 md:px-0 [&-::-webkit-scrollbar]:hidden [-ms-overflow-style:none] [scrollbar-width:none]"
+                class="flex md:grid md:grid-cols-3 gap-5 lg:gap-6 overflow-x-auto snap-x snap-mandatory pb-6 md:pb-0 -mx-4 px-4 md:mx-0 md:px-0 [&::-webkit-scrollbar]:hidden [-ms-overflow-style:none] [scrollbar-width:none]"
             >
                 
                 <!-- CARD 1: LAPTOP & PC -->
-                <div class="w-[85vw] sm:w-[350px] md:w-auto shrink-0 snap-center bg-white hover:bg-slate-50/80 rounded-3xl p-7 border border-gray-200/80 hover:border-sky-300 transition-all duration-300 flex flex-col justify-between group">
+                <div class="w-[85vw] sm:w-[350px] md:w-auto shrink-0 snap-center bg-white hover:bg-slate-50/80 rounded-3xl p-6 border border-gray-200/80 hover:border-sky-300 transition-all duration-300 flex flex-col justify-between group">
                     <div>
                         <!-- Header Card & Icon Utama -->
-                        <div class="flex items-center justify-between mb-5">
-                            <div class="w-12 h-12 bg-sky-500 text-white rounded-2xl flex items-center justify-center text-xl shadow-md shadow-sky-500/20 group-hover:scale-110 transition-transform duration-300">
+                        <div class="flex items-center justify-between mb-4">
+                            <div class="w-11 h-11 bg-sky-500 text-white rounded-2xl flex items-center justify-center text-lg shadow-md shadow-sky-500/20 group-hover:scale-110 transition-transform duration-300">
                                 <i class="fa-solid fa-laptop"></i>
                             </div>
                             <span class="bg-amber-50 text-amber-700 border border-amber-200/60 text-[11px] font-bold px-3 py-1 rounded-full">
@@ -46,15 +45,15 @@
                             </span>
                         </div>
 
-                        <h3 class="text-xl font-bold text-gray-900 group-hover:text-sky-600 transition-colors duration-300">
+                        <h3 class="text-lg lg:text-xl font-bold text-gray-900 group-hover:text-sky-600 transition-colors duration-300">
                             Servis Laptop & PC
                         </h3>
-                        <p class="text-gray-600 text-xs sm:text-sm mt-2 leading-relaxed">
+                        <p class="text-gray-600 text-xs sm:text-sm mt-1.5 leading-relaxed">
                             Penanganan software dan hardware dari instal ulang hingga servis mesin mati total.
                         </p>
 
                         <!-- Feature List -->
-                        <ul class="mt-6 space-y-2.5 text-xs text-gray-700 border-t border-gray-100 pt-5">
+                        <ul class="mt-4 space-y-2 text-xs text-gray-700 border-t border-gray-100 pt-4">
                             <li class="flex items-center justify-between">
                                 <span class="flex items-center gap-2">
                                     <span class="w-1.5 h-1.5 rounded-full bg-sky-500"></span>
@@ -87,7 +86,7 @@
                     </div>
 
                     <!-- Footer Card -->
-                    <div class="mt-8 pt-4 border-t border-gray-100 flex items-center justify-between">
+                    <div class="mt-6 pt-3.5 border-t border-gray-100 flex items-center justify-between">
                         <span class="text-xs font-bold text-sky-600">Garansi 30 Hari</span>
                         <a href="https://wa.me/6281234567890?text=Halo%20Admin%20IJCS,%20saya%20mau%20konsultasi%20servis%20laptop" target="_blank" class="text-xs font-bold text-sky-600 hover:text-sky-700 flex items-center gap-1 group-hover:translate-x-0.5 transition-transform">
                             <span>Konsultasi</span>
@@ -97,11 +96,11 @@
                 </div>
 
                 <!-- CARD 2: PRINTER -->
-                <div class="w-[85vw] sm:w-[350px] md:w-auto shrink-0 snap-center bg-white hover:bg-slate-50/80 rounded-3xl p-7 border border-gray-200/80 hover:border-emerald-300 transition-all duration-300 flex flex-col justify-between group">
+                <div class="w-[85vw] sm:w-[350px] md:w-auto shrink-0 snap-center bg-white hover:bg-slate-50/80 rounded-3xl p-6 border border-gray-200/80 hover:border-emerald-300 transition-all duration-300 flex flex-col justify-between group">
                     <div>
                         <!-- Header Card & Icon Utama -->
-                        <div class="flex items-center justify-between mb-5">
-                            <div class="w-12 h-12 bg-emerald-500 text-white rounded-2xl flex items-center justify-center text-xl shadow-md shadow-emerald-500/20 group-hover:scale-110 transition-transform duration-300">
+                        <div class="flex items-center justify-between mb-4">
+                            <div class="w-11 h-11 bg-emerald-500 text-white rounded-2xl flex items-center justify-center text-lg shadow-md shadow-emerald-500/20 group-hover:scale-110 transition-transform duration-300">
                                 <i class="fa-solid fa-print"></i>
                             </div>
                             <span class="bg-emerald-50 text-emerald-700 border border-emerald-200/60 text-[11px] font-bold px-3 py-1 rounded-full">
@@ -109,15 +108,15 @@
                             </span>
                         </div>
 
-                        <h3 class="text-xl font-bold text-gray-900 group-hover:text-emerald-600 transition-colors duration-300">
+                        <h3 class="text-lg lg:text-xl font-bold text-gray-900 group-hover:text-emerald-600 transition-colors duration-300">
                             Servis & Modif Printer
                         </h3>
-                        <p class="text-gray-600 text-xs sm:text-sm mt-2 leading-relaxed">
+                        <p class="text-gray-600 text-xs sm:text-sm mt-1.5 leading-relaxed">
                             Perbaikan printer bergaris, paper jam, mati total, hingga pasang sistem infus.
                         </p>
 
                         <!-- Feature List -->
-                        <ul class="mt-6 space-y-2.5 text-xs text-gray-700 border-t border-gray-100 pt-5">
+                        <ul class="mt-4 space-y-2 text-xs text-gray-700 border-t border-gray-100 pt-4">
                             <li class="flex items-center justify-between">
                                 <span class="flex items-center gap-2">
                                     <span class="w-1.5 h-1.5 rounded-full bg-emerald-500"></span>
@@ -150,7 +149,7 @@
                     </div>
 
                     <!-- Footer Card -->
-                    <div class="mt-8 pt-4 border-t border-gray-100 flex items-center justify-between">
+                    <div class="mt-6 pt-3.5 border-t border-gray-100 flex items-center justify-between">
                         <span class="text-xs font-bold text-emerald-600">Garansi 30 Hari</span>
                         <a href="https://wa.me/6281234567890?text=Halo%20Admin%20IJCS,%20saya%20mau%20konsultasi%20servis%20printer" target="_blank" class="text-xs font-bold text-emerald-600 hover:text-emerald-700 flex items-center gap-1 group-hover:translate-x-0.5 transition-transform">
                             <span>Konsultasi</span>
@@ -160,11 +159,11 @@
                 </div>
 
                 <!-- CARD 3: SPAREPART & RAKIT PC -->
-                <div class="w-[85vw] sm:w-[350px] md:w-auto shrink-0 snap-center bg-white hover:bg-slate-50/80 rounded-3xl p-7 border border-gray-200/80 hover:border-indigo-300 transition-all duration-300 flex flex-col justify-between group">
+                <div class="w-[85vw] sm:w-[350px] md:w-auto shrink-0 snap-center bg-white hover:bg-slate-50/80 rounded-3xl p-6 border border-gray-200/80 hover:border-indigo-300 transition-all duration-300 flex flex-col justify-between group">
                     <div>
                         <!-- Header Card & Icon Utama -->
-                        <div class="flex items-center justify-between mb-5">
-                            <div class="w-12 h-12 bg-indigo-500 text-white rounded-2xl flex items-center justify-center text-xl shadow-md shadow-indigo-500/20 group-hover:scale-110 transition-transform duration-300">
+                        <div class="flex items-center justify-between mb-4">
+                            <div class="w-11 h-11 bg-indigo-500 text-white rounded-2xl flex items-center justify-center text-lg shadow-md shadow-indigo-500/20 group-hover:scale-110 transition-transform duration-300">
                                 <i class="fa-solid fa-microchip"></i>
                             </div>
                             <span class="bg-indigo-50 text-indigo-700 border border-indigo-200/60 text-[11px] font-bold px-3 py-1 rounded-full">
@@ -172,15 +171,15 @@
                             </span>
                         </div>
 
-                        <h3 class="text-xl font-bold text-gray-900 group-hover:text-indigo-600 transition-colors duration-300">
+                        <h3 class="text-lg lg:text-xl font-bold text-gray-900 group-hover:text-indigo-600 transition-colors duration-300">
                             Sparepart & Rakit PC
                         </h3>
-                        <p class="text-gray-600 text-xs sm:text-sm mt-2 leading-relaxed">
+                        <p class="text-gray-600 text-xs sm:text-sm mt-1.5 leading-relaxed">
                             Komponen komputer original bergaransi serta perakitan PC kustom.
                         </p>
 
                         <!-- Feature List -->
-                        <ul class="mt-6 space-y-2.5 text-xs text-gray-700 border-t border-gray-100 pt-5">
+                        <ul class="mt-4 space-y-2 text-xs text-gray-700 border-t border-gray-100 pt-4">
                             <li class="flex items-center justify-between">
                                 <span class="flex items-center gap-2">
                                     <span class="w-1.5 h-1.5 rounded-full bg-indigo-500"></span>
@@ -213,9 +212,9 @@
                     </div>
 
                     <!-- Footer Card -->
-                    <div class="mt-8 pt-4 border-t border-gray-100 flex items-center justify-between">
+                    <div class="mt-6 pt-3.5 border-t border-gray-100 flex items-center justify-between">
                         <span class="text-xs font-bold text-indigo-600">Garansi Resmi</span>
-                        <a href="https://wa.me/6281234567890?text=Halo%20Admin%20IJCS,%20saya%20mau%20tanya%20stok%20sparepart" target="_blank" class="text-xs font-bold text-indigo-600 hover:text-indigo-700 flex items-center gap-1 group-hover:translate-x-0.5 transition-transform">
+                        <a href="{{ route('public.products.index') }}" class="text-xs font-bold text-indigo-600 hover:text-indigo-700 flex items-center gap-1 group-hover:translate-x-0.5 transition-transform">
                             <span>Cek Stok</span>
                             <i class="fa-solid fa-chevron-right text-[10px]"></i>
                         </a>

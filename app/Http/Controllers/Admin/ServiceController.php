@@ -19,22 +19,34 @@ use Illuminate\View\View;
 class ServiceController extends Controller
 {
     /**
-     * Tampilkan daftar antrean servis dengan filter tab & pencarian.
+     * Tampilkan daftar antrean servis dengan filter tab, status, teknisi, pencarian & counter.
      */
     public function index(Request $request): View
     {
         $tab = $request->query('tab', 'active');
         $search = $request->query('search');
+        $statusFilter = $request->query('status');
+        $technicianFilter = $request->query('technician_id');
 
         $query = ServiceTicket::with(['customer', 'technician', 'creator']);
 
         // Filter berdasarkan Tab
         if ($tab === 'active') {
-            // Hanya servis yang masih dalam proses
             $query->whereNotIn('status', ['picked_up', 'cancelled']);
         } elseif ($tab === 'completed') {
-            // Servis yang sudah selesai dan diambil/dibatalkan
             $query->whereIn('status', ['picked_up', 'cancelled']);
+        }
+
+        // Filter berdasarkan Status Spesifik
+        if ($statusFilter) {
+            $query->where('status', $statusFilter);
+        }
+
+        // Filter berdasarkan Teknisi
+        if ($technicianFilter === 'unassigned') {
+            $query->whereNull('technician_id');
+        } elseif ($technicianFilter) {
+            $query->where('technician_id', $technicianFilter);
         }
 
         // Filter berdasarkan pencarian kata kunci (No Tiket, Nama/HP Pelanggan, Nama Perangkat)
@@ -51,17 +63,38 @@ class ServiceController extends Controller
 
         $services = $query->latest()->paginate(10)->withQueryString();
 
-        return view('admin.services.index', compact('services', 'tab', 'search'));
+        // Hitung counter untuk masing-masing tab
+        $counts = [
+            'active'    => ServiceTicket::whereNotIn('status', ['picked_up', 'cancelled'])->count(),
+            'completed' => ServiceTicket::whereIn('status', ['picked_up', 'cancelled'])->count(),
+            'all'       => ServiceTicket::count(),
+        ];
+
+        // Daftar teknisi aktif untuk filter dropdown & modal "Terima Unit Servis Baru"
+        $technicians = User::where('role', 'teknisi')
+            ->where('is_active', true)
+            ->orderBy('name')
+            ->get();
+
+        return view('admin.services.index', compact(
+            'services',
+            'tab',
+            'search',
+            'statusFilter',
+            'technicianFilter',
+            'counts',
+            'technicians'
+        ));
     }
 
     /**
-     * Tampilkan form terima unit servis baru.
+     * Tampilkan form terima unit servis baru (halaman standalone sebagai cadangan).
      */
     public function create(): View
     {
-        // Ambil daftar user dengan role teknisi yang aktif
         $technicians = User::where('role', 'teknisi')
             ->where('is_active', true)
+            ->orderBy('name')
             ->get();
 
         return view('admin.services.create', compact('technicians'));
@@ -96,7 +129,7 @@ class ServiceController extends Controller
                 $customer->update(['name' => $request->customer_name]);
             }
 
-            // 2. Generate Nomor Tiket Unik & Acak 9 Karakter (Contoh: TK-X8K9P2)
+            // 2. Generate Nomor Tiket Unik & Acak 9 Karakter (Contoh: TK-X8K9P2ABC)
             do {
                 $randomCode = strtoupper(Str::random(9));
                 $ticketNumber = 'TK-' . $randomCode;
@@ -128,7 +161,6 @@ class ServiceController extends Controller
             ServiceStatusHistory::create([
                 'service_ticket_id' => $ticket->id,
                 'user_id'           => $currentUser->getKey(),
-                'old_status'        => null,
                 'new_status'        => 'received',
                 'notes'             => 'Unit berhasil diterima di konter servis.',
             ]);
@@ -179,7 +211,6 @@ class ServiceController extends Controller
             ]);
         }
 
-        $oldStatus = $service->status;
         $service->status = $validated['status'];
 
         if ($validated['status'] === 'picked_up' && !$service->pickup_date) {
@@ -195,7 +226,6 @@ class ServiceController extends Controller
         // Catat histori perubahan status
         $service->statusHistories()->create([
             'user_id'    => $currentUser->getKey(),
-            'old_status' => $oldStatus,
             'new_status' => $validated['status'],
             'notes'      => $validated['notes'] ?? null,
         ]);
@@ -224,9 +254,8 @@ class ServiceController extends Controller
         }
 
         $totalAmount = $request->service_fee + $request->sparepart_fee;
-        $oldStatus = $service->status;
 
-        DB::transaction(function () use ($service, $request, $totalAmount, $currentUser, $oldStatus) {
+        DB::transaction(function () use ($service, $request, $totalAmount, $currentUser) {
             // Update nominal biaya, status pembayaran, dan status tiket ke picked_up
             $service->update([
                 'service_fee'    => $request->service_fee,
@@ -242,7 +271,6 @@ class ServiceController extends Controller
             ServiceStatusHistory::create([
                 'service_ticket_id' => $service->id,
                 'user_id'           => $currentUser->getKey(),
-                'old_status'        => $oldStatus,
                 'new_status'        => 'picked_up',
                 'notes'             => 'Pelunasan transaksi berhasil (Metode: ' . strtoupper($request->payment_method) . ') dan unit resmi diserahkan ke pelanggan.',
             ]);
@@ -259,5 +287,39 @@ class ServiceController extends Controller
         $service->load(['customer', 'creator', 'technician']);
 
         return view('admin.services.print-invoice', compact('service'));
+    }
+
+    /**
+     * Hapus satu atau beberapa tiket servis yang dipilih via checkbox.
+     */
+    public function bulkDestroy(Request $request): RedirectResponse
+    {
+        /** @var \App\Models\User|null $currentUser */
+        $currentUser = Auth::user();
+
+        if (!$currentUser || !in_array($currentUser->role, ['admin', 'owner'])) {
+            abort(403, 'Anda tidak memiliki izin untuk menghapus tiket servis.');
+        }
+
+        $validated = $request->validate([
+            'ids'   => 'required|array|min:1',
+            'ids.*' => 'integer|exists:service_tickets,id',
+        ]);
+
+        $deletedCount = DB::transaction(function () use ($validated) {
+            $tickets = ServiceTicket::whereIn('id', $validated['ids'])->get();
+
+            foreach ($tickets as $ticket) {
+                $ticket->statusHistories()->delete();
+                $ticket->detail()?->delete();
+                $ticket->spareparts()->delete();
+                $ticket->delete();
+            }
+
+            return $tickets->count();
+        });
+
+        return redirect()->back()
+            ->with('status', "{$deletedCount} tiket servis berhasil dihapus.");
     }
 }

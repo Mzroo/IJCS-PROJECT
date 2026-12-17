@@ -3,7 +3,89 @@
 @section('title', 'Manajemen Produk')
 
 @section('content')
-<div class="space-y-6">
+@php
+    $pageIds = $products->pluck('id')->map(fn ($id) => (string) $id)->values();
+    $pageProducts = $products->mapWithKeys(fn ($p) => [
+        (string) $p->id => [
+            'name' => $p->name,
+            'code' => $p->code,
+        ],
+    ]);
+@endphp
+
+<div
+    x-data="{
+        selectedIds: [],
+        allIds: @js($pageIds),
+        productMap: @js($pageProducts),
+        confirmBulkDelete: false,
+        isBulkDeleting: false,
+        copiedCode: null,
+        actionModal: {
+            open: false,
+            type: 'delete', // 'delete' | 'toggle'
+            url: '',
+            title: '',
+            badge: '',
+            message: '',
+            productName: '',
+            productCode: '',
+            confirmText: '',
+            isSubmitting: false
+        },
+        get isAllSelected() {
+            return this.allIds.length > 0 && this.allIds.every(id => this.selectedIds.includes(id));
+        },
+        get selectedItems() {
+            return this.selectedIds.map(id => this.productMap[id]).filter(Boolean);
+        },
+        toggleAll() {
+            if (this.isAllSelected) {
+                this.selectedIds = [];
+            } else {
+                this.selectedIds = [...this.allIds];
+            }
+        },
+        copyCode(code) {
+            navigator.clipboard?.writeText(code);
+            this.copiedCode = code;
+            setTimeout(() => {
+                if (this.copiedCode === code) this.copiedCode = null;
+            }, 1500);
+        },
+        openSingleDeleteModal(url, name, code) {
+            this.actionModal = {
+                open: true,
+                type: 'delete',
+                url: url,
+                title: 'Hapus Produk Ini?',
+                badge: 'Konfirmasi Hapus Permanen',
+                message: 'Data produk, harga, dan stoknya akan dihapus permanen dari sistem. Tindakan ini tidak dapat dibatalkan.',
+                productName: name,
+                productCode: code,
+                confirmText: 'Ya, Hapus Produk',
+                isSubmitting: false
+            };
+        },
+        openToggleModal(url, name, code, isActive) {
+            this.actionModal = {
+                open: true,
+                type: 'toggle',
+                url: url,
+                title: isActive ? 'Nonaktifkan Produk?' : 'Aktifkan Kembali Produk?',
+                badge: isActive ? 'Nonaktifkan Tampilan' : 'Aktifkan Produk',
+                message: isActive
+                    ? 'Produk yang dinonaktifkan tidak akan muncul di katalog publik, namun riwayat datanya tetap tersimpan.'
+                    : 'Produk akan kembali aktif dan tampil di katalog maupun pilihan stok bengkel.',
+                productName: name,
+                productCode: code,
+                confirmText: isActive ? 'Ya, Nonaktifkan' : 'Ya, Aktifkan',
+                isSubmitting: false
+            };
+        }
+    }"
+    class="space-y-5 sm:space-y-6"
+>
     @if ($errors->any())
         <div class="p-4 bg-rose-50 border border-rose-200 text-rose-800 text-xs sm:text-sm rounded-2xl font-semibold space-y-1">
             <div class="flex items-center gap-2">
@@ -18,126 +100,677 @@
         </div>
     @endif
 
-    <div class="bg-white p-6 rounded-3xl border border-slate-200/80 shadow-xs flex flex-col sm:flex-row items-start sm:items-center justify-between gap-4">
+    <!-- HEADER PAGE -->
+    <div class="bg-white p-5 sm:p-6 rounded-3xl border border-slate-200/80 shadow-xs flex flex-col sm:flex-row items-start sm:items-center justify-between gap-4">
         <div>
             <h1 class="text-xl sm:text-2xl font-black text-slate-900 tracking-tight">Manajemen Produk</h1>
             <p class="text-xs text-slate-500 mt-0.5">Kelola data produk, harga, stok, link Shopee, dan status ketersediaan produk.</p>
         </div>
-        <button onclick="openCreateModal()" class="px-4 py-2.5 bg-sky-600 hover:bg-sky-700 text-white text-xs font-bold rounded-xl transition shadow-md shadow-sky-600/20 flex items-center gap-2 cursor-pointer">
+        <button onclick="openCreateModal()" class="w-full sm:w-auto justify-center px-4 py-2.5 bg-sky-600 hover:bg-sky-700 text-white text-xs font-bold rounded-xl transition shadow-md shadow-sky-600/20 flex items-center gap-2 cursor-pointer">
             <i class="fa-solid fa-box-open"></i>
             <span>Tambah Produk Baru</span>
         </button>
     </div>
 
-    <div class="bg-white rounded-3xl border border-slate-200/80 shadow-xs overflow-hidden p-6 space-y-4">
-        <div class="overflow-x-auto">
-            <table class="w-full text-left border-collapse">
-                <thead>
-                    <tr class="border-b border-slate-100 text-[10px] font-bold uppercase tracking-wider text-slate-400 bg-slate-50/50">
-                        <th class="py-3 px-4 rounded-l-xl">Gambar</th>
-                        <th class="py-3 px-4">Kode / Nama Produk</th>
-                        <th class="py-3 px-4">Harga Modal</th>
-                        <th class="py-3 px-4">Harga Jual</th>
-                        <th class="py-3 px-4">Stok</th>
-                        <th class="py-3 px-4">Link Shopee</th>
-                        <th class="py-3 px-4">Status Produk</th>
-                        <th class="py-3 px-4">Tanggal Dibuat</th>
-                        <th class="py-3 px-4 text-right rounded-r-xl">Aksi</th>
-                    </tr>
-                </thead>
-                <tbody class="divide-y divide-slate-100 text-xs">
-                    @forelse ($products as $product)
-                        <tr class="hover:bg-slate-50/80 transition">
-                            <td class="py-3.5 px-4">
-                                @if ($product->image_path)
-                                    <img
-                                        src="{{ asset('storage/' . ltrim($product->image_path, '/')) }}"
-                                        alt="Gambar {{ $product->name }}"
-                                        class="w-12 h-12 object-cover rounded-xl border border-slate-200"
-                                        onerror="this.onerror=null; this.classList.add('hidden'); this.nextElementSibling.classList.remove('hidden'); this.nextElementSibling.classList.add('flex');"
-                                    >
-                                    <div class="hidden w-12 h-12 rounded-xl border border-rose-200 bg-rose-50 text-rose-400 items-center justify-center" title="File gambar tidak ditemukan di storage">
-                                        <i class="fa-solid fa-image"></i>
-                                    </div>
-                                @else
-                                    <div class="w-12 h-12 rounded-xl border border-slate-200 bg-slate-50 text-slate-400 flex items-center justify-center" title="Belum ada gambar">
-                                        <i class="fa-solid fa-image"></i>
-                                    </div>
-                                @endif
-                            </td>
-                            <td class="py-3.5 px-4">
-                                <div class="font-black text-slate-900">{{ $product->name }}</div>
-                                <div class="text-[10px] font-bold text-slate-400 mt-0.5">{{ $product->code }}</div>
-                                @if ($product->description)
-                                    <div class="text-[11px] text-slate-500 mt-1 line-clamp-1 max-w-xs">{{ $product->description }}</div>
-                                @endif
-                            </td>
-                            <td class="py-3.5 px-4 font-medium text-slate-600">Rp {{ number_format((float) $product->cost_price, 0, ',', '.') }}</td>
-                            <td class="py-3.5 px-4 font-bold text-slate-700">Rp {{ number_format((float) $product->selling_price, 0, ',', '.') }}</td>
-                            <td class="py-3.5 px-4">
-                                <span class="font-black {{ $product->stock <= $product->min_stock ? 'text-rose-600' : 'text-slate-700' }}">{{ $product->stock }}</span>
-                                <span class="text-slate-400">/ min. {{ $product->min_stock }}</span>
-                            </td>
-                            <td class="py-3.5 px-4">
-                                @if ($product->shopee_url)
-                                    <a href="{{ $product->shopee_url }}" target="_blank" rel="noopener noreferrer" class="inline-flex items-center gap-1.5 px-2.5 py-1 bg-orange-50 hover:bg-orange-100 text-[#EE4D2D] border border-orange-200 text-[10px] font-black rounded-lg transition" title="Buka halaman produk di Shopee">
-                                        <i class="fa-solid fa-bag-shopping"></i>
-                                        <span>Buka Shopee</span>
-                                    </a>
-                                @else
-                                    <span class="text-[11px] font-medium text-slate-400">Internal Bengkel</span>
-                                @endif
-                            </td>
-                            <td class="py-3.5 px-4">
+    <!-- MINI STATS RINGKAS -->
+    <div class="grid grid-cols-2 lg:grid-cols-4 gap-3">
+        <div class="bg-white p-4 rounded-2xl border border-slate-200/80 shadow-xs flex items-center justify-between">
+            <div>
+                <p class="text-[10px] font-bold uppercase tracking-wider text-slate-400">Total Produk</p>
+                <p class="text-xl font-black text-slate-900 mt-0.5">{{ $counts['all'] }}</p>
+            </div>
+            <div class="w-10 h-10 rounded-xl bg-sky-50 text-sky-600 flex items-center justify-center text-sm">
+                <i class="fa-solid fa-boxes-stacked"></i>
+            </div>
+        </div>
+        <div class="bg-white p-4 rounded-2xl border border-slate-200/80 shadow-xs flex items-center justify-between">
+            <div>
+                <p class="text-[10px] font-bold uppercase tracking-wider text-slate-400">Produk Aktif</p>
+                <p class="text-xl font-black text-emerald-600 mt-0.5">{{ $counts['active'] }}</p>
+            </div>
+            <div class="w-10 h-10 rounded-xl bg-emerald-50 text-emerald-600 flex items-center justify-center text-sm">
+                <i class="fa-solid fa-circle-check"></i>
+            </div>
+        </div>
+        <div class="bg-white p-4 rounded-2xl border border-slate-200/80 shadow-xs flex items-center justify-between">
+            <div>
+                <p class="text-[10px] font-bold uppercase tracking-wider text-slate-400">Stok Menipis</p>
+                <p class="text-xl font-black {{ $counts['low_stock'] > 0 ? 'text-rose-600' : 'text-slate-900' }} mt-0.5">{{ $counts['low_stock'] }}</p>
+            </div>
+            <div class="w-10 h-10 rounded-xl bg-rose-50 text-rose-600 flex items-center justify-center text-sm">
+                <i class="fa-solid fa-triangle-exclamation"></i>
+            </div>
+        </div>
+        <div class="bg-white p-4 rounded-2xl border border-slate-200/80 shadow-xs flex items-center justify-between">
+            <div>
+                <p class="text-[10px] font-bold uppercase tracking-wider text-slate-400">Link Shopee</p>
+                <p class="text-xl font-black text-[#EE4D2D] mt-0.5">{{ $counts['shopee'] }}</p>
+            </div>
+            <div class="w-10 h-10 rounded-xl bg-orange-50 text-[#EE4D2D] flex items-center justify-center text-sm">
+                <i class="fa-solid fa-bag-shopping"></i>
+            </div>
+        </div>
+    </div>
+
+    <!-- FILTER TAB + COUNTER & PENCARIAN -->
+    <div class="bg-white p-3.5 sm:p-4 rounded-3xl border border-slate-200/80 shadow-xs flex flex-col lg:flex-row items-stretch lg:items-center justify-between gap-3.5">
+        <div class="flex items-center gap-1.5 bg-slate-100 p-1.5 rounded-2xl text-xs font-bold overflow-x-auto">
+            <a href="{{ route('admin.products.index', ['tab' => 'all', 'search' => request('search')]) }}" class="px-3.5 py-2 rounded-xl transition flex items-center gap-1.5 whitespace-nowrap {{ $tab === 'all' ? 'bg-white text-slate-900 shadow-xs' : 'text-slate-500 hover:text-slate-900' }}">
+                <span>Semua</span>
+                <span class="px-1.5 py-0.5 rounded-md text-[10px] {{ $tab === 'all' ? 'bg-slate-200 text-slate-800' : 'bg-slate-200/80 text-slate-600' }}">{{ $counts['all'] }}</span>
+            </a>
+            <a href="{{ route('admin.products.index', ['tab' => 'active', 'search' => request('search')]) }}" class="px-3.5 py-2 rounded-xl transition flex items-center gap-1.5 whitespace-nowrap {{ $tab === 'active' ? 'bg-white text-emerald-600 shadow-xs' : 'text-slate-500 hover:text-slate-900' }}">
+                <span>Aktif</span>
+                <span class="px-1.5 py-0.5 rounded-md text-[10px] {{ $tab === 'active' ? 'bg-emerald-100 text-emerald-700' : 'bg-slate-200/80 text-slate-600' }}">{{ $counts['active'] }}</span>
+            </a>
+            <a href="{{ route('admin.products.index', ['tab' => 'low_stock', 'search' => request('search')]) }}" class="px-3.5 py-2 rounded-xl transition flex items-center gap-1.5 whitespace-nowrap {{ $tab === 'low_stock' ? 'bg-white text-rose-600 shadow-xs' : 'text-slate-500 hover:text-slate-900' }}">
+                <span>Stok Menipis</span>
+                <span class="px-1.5 py-0.5 rounded-md text-[10px] {{ $tab === 'low_stock' ? 'bg-rose-100 text-rose-700' : 'bg-slate-200/80 text-slate-600' }}">{{ $counts['low_stock'] }}</span>
+            </a>
+            <a href="{{ route('admin.products.index', ['tab' => 'internal', 'search' => request('search')]) }}" class="px-3.5 py-2 rounded-xl transition flex items-center gap-1.5 whitespace-nowrap {{ $tab === 'internal' ? 'bg-white text-sky-600 shadow-xs' : 'text-slate-500 hover:text-slate-900' }}">
+                <span>Internal</span>
+                <span class="px-1.5 py-0.5 rounded-md text-[10px] {{ $tab === 'internal' ? 'bg-sky-100 text-sky-700' : 'bg-slate-200/80 text-slate-600' }}">{{ $counts['internal'] }}</span>
+            </a>
+            <a href="{{ route('admin.products.index', ['tab' => 'inactive', 'search' => request('search')]) }}" class="px-3.5 py-2 rounded-xl transition flex items-center gap-1.5 whitespace-nowrap {{ $tab === 'inactive' ? 'bg-white text-slate-700 shadow-xs' : 'text-slate-500 hover:text-slate-900' }}">
+                <span>Nonaktif</span>
+                <span class="px-1.5 py-0.5 rounded-md text-[10px] {{ $tab === 'inactive' ? 'bg-slate-200 text-slate-700' : 'bg-slate-200/80 text-slate-600' }}">{{ $counts['inactive'] }}</span>
+            </a>
+        </div>
+
+        <form action="{{ route('admin.products.index') }}" method="GET" class="relative flex-1 max-w-md">
+            <input type="hidden" name="tab" value="{{ $tab }}">
+            <div class="relative">
+                <i class="fa-solid fa-magnifying-glass absolute left-3.5 top-1/2 -translate-y-1/2 text-slate-400 text-xs"></i>
+                <input type="text" name="search" value="{{ $search }}" placeholder="Cari kode atau nama produk..." class="w-full pl-9 pr-8 py-2.5 bg-slate-50 border border-slate-200 rounded-xl text-xs font-medium text-slate-800 focus:outline-none focus:ring-2 focus:ring-sky-500">
+                @if ($search)
+                    <a href="{{ route('admin.products.index', ['tab' => $tab]) }}" class="absolute right-3 top-1/2 -translate-y-1/2 text-slate-400 hover:text-slate-600 text-xs">
+                        <i class="fa-solid fa-xmark"></i>
+                    </a>
+                @endif
+            </div>
+        </form>
+    </div>
+
+    <!-- ACTION BAR HAPUS MASSAL -->
+    <div
+        x-show="selectedIds.length > 0"
+        x-transition:enter="transition ease-out duration-200"
+        x-transition:enter-start="opacity-0 -translate-y-2"
+        x-transition:enter-end="opacity-100 translate-y-0"
+        x-transition:leave="transition ease-in duration-150"
+        x-transition:leave-start="opacity-100 translate-y-0"
+        x-transition:leave-end="opacity-0 -translate-y-2"
+        style="display: none;"
+        class="bg-rose-50 border border-rose-200 rounded-2xl px-4 py-3 flex flex-wrap items-center justify-between gap-3 shadow-xs"
+    >
+        <div class="flex items-center gap-2.5 text-xs font-bold text-rose-800">
+            <span class="w-6 h-6 rounded-lg bg-rose-600 text-white flex items-center justify-center text-[11px]" x-text="selectedIds.length"></span>
+            <span>produk dipilih</span>
+        </div>
+
+        <div class="flex items-center gap-2">
+            <button
+                type="button"
+                @click="selectedIds = []"
+                class="px-3 py-2 bg-white hover:bg-slate-100 border border-slate-200 text-slate-700 text-xs font-bold rounded-xl transition cursor-pointer"
+            >
+                Batal Pilih
+            </button>
+            <button
+                type="button"
+                @click="confirmBulkDelete = true"
+                class="px-4 py-2 bg-rose-600 hover:bg-rose-700 text-white text-xs font-bold rounded-xl transition shadow-sm flex items-center gap-1.5 cursor-pointer"
+            >
+                <i class="fa-solid fa-trash-can"></i>
+                <span>Hapus Terpilih</span>
+            </button>
+        </div>
+    </div>
+
+    <!-- KONTAINER PRODUK (MOBILE CARD + DESKTOP TABLE) -->
+    <div class="bg-white rounded-3xl border border-slate-200/80 shadow-xs overflow-hidden">
+
+        <!-- BAR PILIH SEMUA KHUSUS MOBILE (< MD) -->
+        @if ($products->count() > 0)
+            <div class="md:hidden px-4 py-3 bg-slate-50/90 border-b border-slate-200/80 flex items-center justify-between">
+                <label class="inline-flex items-center gap-2.5 text-xs font-bold text-slate-700 cursor-pointer select-none">
+                    <input
+                        type="checkbox"
+                        :checked="isAllSelected"
+                        @change="toggleAll()"
+                        class="w-4 h-4 rounded border-slate-300 text-sky-600 focus:ring-sky-500 cursor-pointer"
+                    >
+                    <span>Pilih Semua di Halaman Ini ({{ $products->count() }})</span>
+                </label>
+                <span class="text-[11px] font-semibold text-slate-400">
+                    Hal. {{ $products->currentPage() }}/{{ $products->lastPage() }}
+                </span>
+            </div>
+        @endif
+
+        <!-- 1. TAMPILAN MOBILE: CARD PRODUK (< MD) -->
+        <div class="md:hidden divide-y divide-slate-100">
+            @forelse ($products as $product)
+                @php
+                    $pid = (string) $product->id;
+                    $margin = (float) $product->selling_price - (float) $product->cost_price;
+                @endphp
+                <div
+                    :class="selectedIds.includes('{{ $pid }}') ? 'bg-sky-50/50' : 'bg-white'"
+                    class="p-4 space-y-3 transition-colors"
+                >
+                    <div class="flex items-start gap-3">
+                        <input
+                            type="checkbox"
+                            value="{{ $pid }}"
+                            x-model="selectedIds"
+                            class="mt-1 w-4 h-4 rounded border-slate-300 text-sky-600 focus:ring-sky-500 cursor-pointer shrink-0"
+                            aria-label="Pilih produk {{ $product->name }}"
+                        >
+
+                        @if ($product->image_path)
+                            <img
+                                src="{{ asset('storage/' . ltrim($product->image_path, '/')) }}"
+                                alt="Gambar {{ $product->name }}"
+                                loading="lazy"
+                                decoding="async"
+                                class="w-14 h-14 object-cover rounded-xl border border-slate-200 shrink-0"
+                                onerror="this.onerror=null; this.classList.add('hidden'); this.nextElementSibling.classList.remove('hidden'); this.nextElementSibling.classList.add('flex');"
+                            >
+                            <div class="hidden w-14 h-14 rounded-xl border border-rose-200 bg-rose-50 text-rose-400 items-center justify-center shrink-0">
+                                <i class="fa-solid fa-image"></i>
+                            </div>
+                        @else
+                            <div class="w-14 h-14 rounded-xl border border-slate-200 bg-slate-50 text-slate-400 flex items-center justify-center shrink-0">
+                                <i class="fa-solid fa-image"></i>
+                            </div>
+                        @endif
+
+                        <div class="flex-1 min-w-0">
+                            <div class="flex items-start justify-between gap-2">
+                                <div class="min-w-0">
+                                    <h3 class="text-xs font-black text-slate-900 truncate">{{ $product->name }}</h3>
+                                    <button type="button" @click="copyCode('{{ $product->code }}')" class="text-[10px] font-mono font-bold text-sky-600 hover:text-sky-700 mt-0.5 inline-flex items-center gap-1 cursor-pointer" title="Klik untuk salin kode produk">
+                                        <span>{{ $product->code }}</span>
+                                        <i class="fa-regular text-[9px]" :class="copiedCode === '{{ $product->code }}' ? 'fa-circle-check text-emerald-600' : 'fa-copy text-slate-400'"></i>
+                                    </button>
+                                </div>
+
                                 @if ($product->is_active)
-                                    <span class="inline-flex items-center gap-1 px-2.5 py-1 bg-emerald-50 text-emerald-700 border border-emerald-200 text-[10px] font-black rounded-lg uppercase">
+                                    <span class="inline-flex items-center gap-1 px-2 py-0.5 bg-emerald-50 text-emerald-700 border border-emerald-200 text-[9px] font-black rounded-lg uppercase shrink-0">
                                         <span class="w-1.5 h-1.5 rounded-full bg-emerald-500"></span>
                                         <span>Aktif</span>
                                     </span>
                                 @else
-                                    <span class="inline-flex items-center gap-1 px-2.5 py-1 bg-rose-50 text-rose-700 border border-rose-200 text-[10px] font-black rounded-lg uppercase">
+                                    <span class="inline-flex items-center gap-1 px-2 py-0.5 bg-rose-50 text-rose-700 border border-rose-200 text-[9px] font-black rounded-lg uppercase shrink-0">
                                         <span class="w-1.5 h-1.5 rounded-full bg-rose-500"></span>
                                         <span>Nonaktif</span>
                                     </span>
                                 @endif
-                            </td>
-                            <td class="py-3.5 px-4 font-medium text-slate-500">{{ $product->created_at->format('d/m/Y') }}</td>
-                            <td class="py-3.5 px-4 text-right">
-                                <div class="flex items-center justify-end gap-1.5">
-                                    <button type="button" onclick="openEditModal({{ Js::from($product) }})" class="p-2 bg-slate-100 hover:bg-slate-200 text-slate-700 rounded-xl transition cursor-pointer" title="Edit Produk">
-                                        <i class="fa-solid fa-pen-to-square"></i>
+                            </div>
+
+                            @if ($product->description)
+                                <p class="text-[11px] text-slate-500 line-clamp-1 mt-1">{{ $product->description }}</p>
+                            @endif
+                        </div>
+                    </div>
+
+                    <div class="grid grid-cols-3 gap-2 bg-slate-50/90 p-2.5 rounded-2xl border border-slate-100 text-[11px]">
+                        <div>
+                            <span class="text-[9px] font-bold uppercase text-slate-400 block">Modal</span>
+                            <span class="font-semibold text-slate-600">Rp {{ number_format((float) $product->cost_price, 0, ',', '.') }}</span>
+                        </div>
+                        <div>
+                            <span class="text-[9px] font-bold uppercase text-slate-400 block">Jual &amp; Laba</span>
+                            <span class="font-black text-slate-900 block">Rp {{ number_format((float) $product->selling_price, 0, ',', '.') }}</span>
+                            <span class="text-[9px] font-bold {{ $margin >= 0 ? 'text-emerald-600' : 'text-rose-600' }}">
+                                {{ $margin >= 0 ? '+' : '' }}Rp {{ number_format($margin, 0, ',', '.') }}
+                            </span>
+                        </div>
+                        <div>
+                            <span class="text-[9px] font-bold uppercase text-slate-400 block">Stok</span>
+                            <div class="flex items-center gap-1">
+                                <span class="font-black {{ $product->stock <= $product->min_stock ? 'text-rose-600' : 'text-slate-700' }}">{{ $product->stock }}</span>
+                                <span class="text-[10px] text-slate-400">/ {{ $product->min_stock }}</span>
+                            </div>
+                            @if ($product->stock <= 0)
+                                <span class="inline-block mt-0.5 px-1.5 py-0.5 rounded bg-rose-100 text-rose-700 text-[8px] font-black uppercase">HABIS</span>
+                            @elseif ($product->stock <= $product->min_stock)
+                                <span class="inline-block mt-0.5 px-1.5 py-0.5 rounded bg-amber-100 text-amber-700 text-[8px] font-black uppercase">MENIPIS</span>
+                            @endif
+                        </div>
+                    </div>
+
+                    <div class="flex items-center justify-between gap-2 pt-0.5">
+                        <div>
+                            @if ($product->shopee_url)
+                                <a href="{{ $product->shopee_url }}" target="_blank" rel="noopener noreferrer" class="inline-flex items-center gap-1.5 px-2.5 py-1.5 bg-orange-50 hover:bg-orange-100 text-[#EE4D2D] border border-orange-200 text-[10px] font-black rounded-xl transition">
+                                    <i class="fa-solid fa-bag-shopping"></i>
+                                    <span>Shopee</span>
+                                </a>
+                            @else
+                                <span class="text-[10px] font-semibold text-slate-400 bg-slate-100 px-2.5 py-1 rounded-lg">Internal Bengkel</span>
+                            @endif
+                        </div>
+
+                        <div class="flex items-center gap-1.5">
+                            <button type="button" onclick="openEditModal({{ Js::from($product) }})" class="p-2 bg-slate-100 hover:bg-slate-200 text-slate-700 rounded-xl transition cursor-pointer" title="Edit Produk">
+                                <i class="fa-solid fa-pen-to-square text-xs"></i>
+                            </button>
+
+                            <button
+                                type="button"
+                                @click='openToggleModal(@json(route("admin.products.toggle-status", $product->id)), @json($product->name), @json($product->code), {{ $product->is_active ? "true" : "false" }})'
+                                class="p-2 {{ $product->is_active ? 'bg-amber-50 hover:bg-amber-100 text-amber-600' : 'bg-emerald-50 hover:bg-emerald-100 text-emerald-600' }} rounded-xl transition cursor-pointer"
+                                title="{{ $product->is_active ? 'Nonaktifkan Produk' : 'Aktifkan Produk' }}"
+                            >
+                                <i class="fa-solid {{ $product->is_active ? 'fa-toggle-on' : 'fa-toggle-off' }} text-xs"></i>
+                            </button>
+
+                            <button
+                                type="button"
+                                @click='openSingleDeleteModal(@json(route("admin.products.destroy", $product->id)), @json($product->name), @json($product->code))'
+                                class="p-2 bg-rose-50 hover:bg-rose-100 text-rose-600 rounded-xl transition cursor-pointer"
+                                title="Hapus Produk"
+                            >
+                                <i class="fa-solid fa-trash-can text-xs"></i>
+                            </button>
+                        </div>
+                    </div>
+                </div>
+            @empty
+                <div class="py-12 px-4 text-center text-slate-400">
+                    <i class="fa-solid fa-box-open text-3xl mb-3"></i>
+                    <p class="text-xs font-bold">Tidak ada data produk yang cocok.</p>
+                </div>
+            @endforelse
+        </div>
+
+        <!-- 2. TAMPILAN DESKTOP: TABEL LENGKAP + CHECKBOX (>= MD) -->
+        <div class="hidden md:block p-6 pb-2">
+            <div class="overflow-x-auto">
+                <table class="w-full text-left border-collapse">
+                    <thead>
+                        <tr class="border-b border-slate-100 text-[10px] font-bold uppercase tracking-wider text-slate-400 bg-slate-50/50">
+                            <th class="py-3 pl-4 pr-2 w-10 rounded-l-xl">
+                                <input
+                                    type="checkbox"
+                                    :checked="isAllSelected"
+                                    @change="toggleAll()"
+                                    class="w-4 h-4 rounded border-slate-300 text-sky-600 focus:ring-sky-500 cursor-pointer"
+                                    title="Pilih Semua"
+                                    aria-label="Pilih semua produk di halaman ini"
+                                >
+                            </th>
+                            <th class="py-3 px-4">Gambar</th>
+                            <th class="py-3 px-4">Kode / Nama Produk</th>
+                            <th class="py-3 px-4">Harga Modal</th>
+                            <th class="py-3 px-4">Harga Jual &amp; Laba</th>
+                            <th class="py-3 px-4">Stok</th>
+                            <th class="py-3 px-4">Link Shopee</th>
+                            <th class="py-3 px-4">Status</th>
+                            <th class="py-3 px-4 text-right rounded-r-xl">Aksi</th>
+                        </tr>
+                    </thead>
+                    <tbody class="divide-y divide-slate-100 text-xs">
+                        @forelse ($products as $product)
+                            @php
+                                $pid = (string) $product->id;
+                                $margin = (float) $product->selling_price - (float) $product->cost_price;
+                            @endphp
+                            <tr
+                                :class="selectedIds.includes('{{ $pid }}') ? 'bg-sky-50/60' : 'hover:bg-slate-50/80'"
+                                class="transition"
+                            >
+                                <td class="py-3.5 pl-4 pr-2">
+                                    <input
+                                        type="checkbox"
+                                        value="{{ $pid }}"
+                                        x-model="selectedIds"
+                                        class="w-4 h-4 rounded border-slate-300 text-sky-600 focus:ring-sky-500 cursor-pointer"
+                                        aria-label="Pilih produk {{ $product->name }}"
+                                    >
+                                </td>
+                                <td class="py-3.5 px-4">
+                                    @if ($product->image_path)
+                                        <img
+                                            src="{{ asset('storage/' . ltrim($product->image_path, '/')) }}"
+                                            alt="Gambar {{ $product->name }}"
+                                            loading="lazy"
+                                            decoding="async"
+                                            class="w-12 h-12 object-cover rounded-xl border border-slate-200"
+                                            onerror="this.onerror=null; this.classList.add('hidden'); this.nextElementSibling.classList.remove('hidden'); this.nextElementSibling.classList.add('flex');"
+                                        >
+                                        <div class="hidden w-12 h-12 rounded-xl border border-rose-200 bg-rose-50 text-rose-400 items-center justify-center" title="File gambar tidak ditemukan di storage">
+                                            <i class="fa-solid fa-image"></i>
+                                        </div>
+                                    @else
+                                        <div class="w-12 h-12 rounded-xl border border-slate-200 bg-slate-50 text-slate-400 flex items-center justify-center" title="Belum ada gambar">
+                                            <i class="fa-solid fa-image"></i>
+                                        </div>
+                                    @endif
+                                </td>
+                                <td class="py-3.5 px-4">
+                                    <div class="font-black text-slate-900">{{ $product->name }}</div>
+                                    <button type="button" @click="copyCode('{{ $product->code }}')" class="text-[10px] font-mono font-bold text-sky-600 hover:text-sky-700 mt-0.5 inline-flex items-center gap-1 cursor-pointer" title="Klik untuk salin kode produk">
+                                        <span>{{ $product->code }}</span>
+                                        <i class="fa-regular text-[9px]" :class="copiedCode === '{{ $product->code }}' ? 'fa-circle-check text-emerald-600' : 'fa-copy text-slate-400'"></i>
                                     </button>
-                                    <form action="{{ route('admin.products.toggle-status', $product->id) }}" method="POST" class="inline">
-                                        @csrf
-                                        @method('PATCH')
-                                        <button type="submit" onclick="return confirm('Apakah Anda yakin ingin mengubah status produk ini?')" class="p-2 {{ $product->is_active ? 'bg-amber-50 hover:bg-amber-100 text-amber-600' : 'bg-emerald-50 hover:bg-emerald-100 text-emerald-600' }} rounded-xl transition cursor-pointer" title="{{ $product->is_active ? 'Nonaktifkan Produk' : 'Aktifkan Produk' }}">
+                                    @if ($product->description)
+                                        <div class="text-[11px] text-slate-500 mt-1 line-clamp-1 max-w-xs">{{ $product->description }}</div>
+                                    @endif
+                                </td>
+                                <td class="py-3.5 px-4 font-medium text-slate-600">Rp {{ number_format((float) $product->cost_price, 0, ',', '.') }}</td>
+                                <td class="py-3.5 px-4">
+                                    <div class="font-bold text-slate-900">Rp {{ number_format((float) $product->selling_price, 0, ',', '.') }}</div>
+                                    <div class="text-[10px] font-bold {{ $margin >= 0 ? 'text-emerald-600' : 'text-rose-600' }} mt-0.5">
+                                        {{ $margin >= 0 ? '+' : '' }}Rp {{ number_format($margin, 0, ',', '.') }}
+                                    </div>
+                                </td>
+                                <td class="py-3.5 px-4">
+                                    <div>
+                                        <span class="font-black {{ $product->stock <= $product->min_stock ? 'text-rose-600' : 'text-slate-700' }}">{{ $product->stock }}</span>
+                                        <span class="text-slate-400">/ min. {{ $product->min_stock }}</span>
+                                    </div>
+                                    @if ($product->stock <= 0)
+                                        <span class="inline-block mt-1 px-1.5 py-0.5 rounded bg-rose-100 text-rose-700 text-[9px] font-black uppercase">HABIS</span>
+                                    @elseif ($product->stock <= $product->min_stock)
+                                        <span class="inline-block mt-1 px-1.5 py-0.5 rounded bg-amber-100 text-amber-700 text-[9px] font-black uppercase">MENIPIS</span>
+                                    @endif
+                                </td>
+                                <td class="py-3.5 px-4">
+                                    @if ($product->shopee_url)
+                                        <a href="{{ $product->shopee_url }}" target="_blank" rel="noopener noreferrer" class="inline-flex items-center gap-1.5 px-2.5 py-1 bg-orange-50 hover:bg-orange-100 text-[#EE4D2D] border border-orange-200 text-[10px] font-black rounded-lg transition whitespace-nowrap" title="Buka halaman produk di Shopee">
+                                            <i class="fa-solid fa-bag-shopping"></i>
+                                            <span>Buka Shopee</span>
+                                        </a>
+                                    @else
+                                        <span class="text-[11px] font-medium text-slate-400 whitespace-nowrap">Internal Bengkel</span>
+                                    @endif
+                                </td>
+                                <td class="py-3.5 px-4">
+                                    @if ($product->is_active)
+                                        <span class="inline-flex items-center gap-1 px-2.5 py-1 bg-emerald-50 text-emerald-700 border border-emerald-200 text-[10px] font-black rounded-lg uppercase">
+                                            <span class="w-1.5 h-1.5 rounded-full bg-emerald-500"></span>
+                                            <span>Aktif</span>
+                                        </span>
+                                    @else
+                                        <span class="inline-flex items-center gap-1 px-2.5 py-1 bg-rose-50 text-rose-700 border border-rose-200 text-[10px] font-black rounded-lg uppercase">
+                                            <span class="w-1.5 h-1.5 rounded-full bg-rose-500"></span>
+                                            <span>Nonaktif</span>
+                                        </span>
+                                    @endif
+                                </td>
+                                <td class="py-3.5 px-4 text-right">
+                                    <div class="flex items-center justify-end gap-1.5">
+                                        <button type="button" onclick="openEditModal({{ Js::from($product) }})" class="p-2 bg-slate-100 hover:bg-slate-200 text-slate-700 rounded-xl transition cursor-pointer" title="Edit Produk">
+                                            <i class="fa-solid fa-pen-to-square"></i>
+                                        </button>
+
+                                        <button
+                                            type="button"
+                                            @click='openToggleModal(@json(route("admin.products.toggle-status", $product->id)), @json($product->name), @json($product->code), {{ $product->is_active ? "true" : "false" }})'
+                                            class="p-2 {{ $product->is_active ? 'bg-amber-50 hover:bg-amber-100 text-amber-600' : 'bg-emerald-50 hover:bg-emerald-100 text-emerald-600' }} rounded-xl transition cursor-pointer"
+                                            title="{{ $product->is_active ? 'Nonaktifkan Produk' : 'Aktifkan Produk' }}"
+                                        >
                                             <i class="fa-solid {{ $product->is_active ? 'fa-toggle-on' : 'fa-toggle-off' }}"></i>
                                         </button>
-                                    </form>
-                                    <form action="{{ route('admin.products.destroy', $product->id) }}" method="POST" class="inline">
-                                        @csrf
-                                        @method('DELETE')
-                                        <button type="submit" onclick="return confirm('Apakah Anda yakin ingin menghapus produk ini? Tindakan ini tidak dapat dibatalkan!')" class="p-2 bg-rose-50 hover:bg-rose-100 text-rose-600 rounded-xl transition cursor-pointer" title="Hapus Produk">
+
+                                        <button
+                                            type="button"
+                                            @click='openSingleDeleteModal(@json(route("admin.products.destroy", $product->id)), @json($product->name), @json($product->code))'
+                                            class="p-2 bg-rose-50 hover:bg-rose-100 text-rose-600 rounded-xl transition cursor-pointer"
+                                            title="Hapus Produk"
+                                        >
                                             <i class="fa-solid fa-trash-can"></i>
                                         </button>
-                                    </form>
-                                </div>
-                            </td>
-                        </tr>
-                    @empty
-                        <tr>
-                            <td colspan="9" class="py-12 text-center text-slate-400">
-                                <i class="fa-solid fa-box-open text-3xl mb-3"></i>
-                                <p class="font-bold">Belum ada data produk.</p>
-                            </td>
-                        </tr>
-                    @endforelse
-                </tbody>
-            </table>
+                                    </div>
+                                </td>
+                            </tr>
+                        @empty
+                            <tr>
+                                <td colspan="9" class="py-12 text-center text-slate-400">
+                                    <i class="fa-solid fa-box-open text-3xl mb-3"></i>
+                                    <p class="font-bold">Tidak ada data produk yang cocok.</p>
+                                </td>
+                            </tr>
+                        @endforelse
+                    </tbody>
+                </table>
+            </div>
         </div>
-        @if ($products->hasPages())
-            <div class="pt-4">{{ $products->links() }}</div>
+
+        <!-- PAGINATION & RINGKASAN JUMLAH DATA -->
+        @if ($products->total() > 0)
+            <div class="px-5 sm:px-6 py-4 bg-slate-50/70 border-t border-slate-100 flex flex-col sm:flex-row items-center justify-between gap-3">
+                <p class="text-xs text-slate-500 text-center sm:text-left">
+                    Menampilkan <span class="font-bold text-slate-800">{{ $products->firstItem() }}</span>–<span class="font-bold text-slate-800">{{ $products->lastItem() }}</span> dari <span class="font-bold text-slate-800">{{ $products->total() }}</span> produk
+                </p>
+
+                @if ($products->hasPages())
+                    <div class="w-full sm:w-auto flex justify-center">
+                        {{ $products->links() }}
+                    </div>
+                @endif
+            </div>
         @endif
+    </div>
+
+    <!-- MODAL KONFIRMASI SATUAN (HAPUS / UBAH STATUS PRODUK) -->
+    <div
+        x-show="actionModal.open"
+        @keydown.escape.window="if (!actionModal.isSubmitting) actionModal.open = false"
+        style="display: none;"
+        class="fixed inset-0 z-50 overflow-y-auto"
+        role="dialog"
+        aria-modal="true"
+    >
+        <div
+            x-show="actionModal.open"
+            x-transition:enter="transition ease-out duration-200"
+            x-transition:enter-start="opacity-0"
+            x-transition:enter-end="opacity-100"
+            x-transition:leave="transition ease-in duration-150"
+            x-transition:leave-start="opacity-100"
+            x-transition:leave-end="opacity-0"
+            @click="if (!actionModal.isSubmitting) actionModal.open = false"
+            class="fixed inset-0 bg-slate-900/60 backdrop-blur-xs"
+        ></div>
+
+        <div class="relative min-h-full flex items-center justify-center p-4">
+            <div
+                x-show="actionModal.open"
+                x-transition:enter="transition ease-out duration-200"
+                x-transition:enter-start="opacity-0 scale-95 translate-y-2"
+                x-transition:enter-end="opacity-100 scale-100 translate-y-0"
+                x-transition:leave="transition ease-in duration-150"
+                x-transition:leave-start="opacity-100 scale-100 translate-y-0"
+                x-transition:leave-end="opacity-0 scale-95 translate-y-2"
+                class="relative w-full max-w-md bg-white rounded-3xl border border-slate-200/90 shadow-2xl overflow-hidden"
+            >
+                <div
+                    class="h-1.5 w-full"
+                    :class="actionModal.type === 'delete' ? 'bg-gradient-to-r from-rose-500 via-red-500 to-amber-500' : 'bg-gradient-to-r from-amber-500 via-sky-500 to-emerald-500'"
+                ></div>
+
+                <button
+                    type="button"
+                    :disabled="actionModal.isSubmitting"
+                    @click="actionModal.open = false"
+                    class="absolute top-4 right-4 w-8 h-8 rounded-full bg-slate-100 hover:bg-slate-200 text-slate-400 hover:text-slate-700 flex items-center justify-center transition cursor-pointer disabled:opacity-50"
+                >
+                    <i class="fa-solid fa-xmark text-xs"></i>
+                </button>
+
+                <div class="p-6 sm:p-7 text-center space-y-4">
+                    <div
+                        class="w-14 h-14 mx-auto rounded-2xl flex items-center justify-center text-xl ring-8"
+                        :class="actionModal.type === 'delete' ? 'bg-rose-100 text-rose-600 ring-rose-50' : 'bg-amber-100 text-amber-600 ring-amber-50'"
+                    >
+                        <i class="fa-solid" :class="actionModal.type === 'delete' ? 'fa-trash-can' : 'fa-power-off'"></i>
+                    </div>
+
+                    <div class="space-y-1.5">
+                        <span
+                            class="inline-block px-2.5 py-0.5 rounded-full border text-[10px] font-black uppercase tracking-wider"
+                            :class="actionModal.type === 'delete' ? 'bg-rose-50 border-rose-200 text-rose-600' : 'bg-amber-50 border-amber-200 text-amber-700'"
+                            x-text="actionModal.badge"
+                        ></span>
+                        <h3 class="text-lg font-black text-slate-900" x-text="actionModal.title"></h3>
+                        <p class="text-xs text-slate-500 leading-relaxed" x-text="actionModal.message"></p>
+                    </div>
+
+                    <div class="bg-slate-50 border border-slate-200/80 rounded-2xl p-3 text-left">
+                        <span class="font-mono text-[10px] font-bold text-slate-400 block" x-text="actionModal.productCode"></span>
+                        <span class="text-xs font-black text-slate-800 block mt-0.5" x-text="actionModal.productName"></span>
+                    </div>
+
+                    <form
+                        :action="actionModal.url"
+                        method="POST"
+                        @submit="actionModal.isSubmitting = true"
+                        class="flex items-center gap-2.5 pt-2"
+                    >
+                        @csrf
+                        <input type="hidden" name="_method" :value="actionModal.type === 'delete' ? 'DELETE' : 'PATCH'">
+
+                        <button
+                            type="button"
+                            :disabled="actionModal.isSubmitting"
+                            @click="actionModal.open = false"
+                            class="flex-1 py-2.5 px-4 bg-slate-100 hover:bg-slate-200 text-slate-700 text-xs font-bold rounded-xl transition cursor-pointer disabled:opacity-50"
+                        >
+                            Batal
+                        </button>
+                        <button
+                            type="submit"
+                            :disabled="actionModal.isSubmitting"
+                            class="flex-1 py-2.5 px-4 text-white text-xs font-bold rounded-xl transition shadow-lg flex items-center justify-center gap-2 cursor-pointer disabled:opacity-70 disabled:cursor-wait"
+                            :class="actionModal.type === 'delete' ? 'bg-rose-600 hover:bg-rose-700 shadow-rose-600/25' : 'bg-sky-600 hover:bg-sky-700 shadow-sky-600/25'"
+                        >
+                            <i class="fa-solid" :class="actionModal.isSubmitting ? 'fa-circle-notch fa-spin' : (actionModal.type === 'delete' ? 'fa-trash-can' : 'fa-check')"></i>
+                            <span x-text="actionModal.isSubmitting ? 'Memproses...' : actionModal.confirmText"></span>
+                        </button>
+                    </form>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- MODAL KONFIRMASI HAPUS MASSAL -->
+    <div
+        x-show="confirmBulkDelete"
+        @keydown.escape.window="if (!isBulkDeleting) confirmBulkDelete = false"
+        style="display: none;"
+        class="fixed inset-0 z-50 overflow-y-auto"
+        role="dialog"
+        aria-modal="true"
+    >
+        <div
+            x-show="confirmBulkDelete"
+            x-transition:enter="transition ease-out duration-200"
+            x-transition:enter-start="opacity-0"
+            x-transition:enter-end="opacity-100"
+            x-transition:leave="transition ease-in duration-150"
+            x-transition:leave-start="opacity-100"
+            x-transition:leave-end="opacity-0"
+            @click="if (!isBulkDeleting) confirmBulkDelete = false"
+            class="fixed inset-0 bg-slate-900/60 backdrop-blur-xs"
+        ></div>
+
+        <div class="relative min-h-full flex items-center justify-center p-4">
+            <div
+                x-show="confirmBulkDelete"
+                x-transition:enter="transition ease-out duration-200"
+                x-transition:enter-start="opacity-0 scale-95 translate-y-2"
+                x-transition:enter-end="opacity-100 scale-100 translate-y-0"
+                x-transition:leave="transition ease-in duration-150"
+                x-transition:leave-start="opacity-100 scale-100 translate-y-0"
+                x-transition:leave-end="opacity-0 scale-95 translate-y-2"
+                class="relative w-full max-w-md bg-white rounded-3xl border border-slate-200/90 shadow-2xl overflow-hidden"
+            >
+                <div class="h-1.5 w-full bg-gradient-to-r from-rose-500 via-red-500 to-amber-500"></div>
+
+                <button
+                    type="button"
+                    :disabled="isBulkDeleting"
+                    @click="confirmBulkDelete = false"
+                    class="absolute top-4 right-4 w-8 h-8 rounded-full bg-slate-100 hover:bg-slate-200 text-slate-400 hover:text-slate-700 flex items-center justify-center transition cursor-pointer disabled:opacity-50"
+                >
+                    <i class="fa-solid fa-xmark text-xs"></i>
+                </button>
+
+                <div class="p-6 sm:p-7 text-center space-y-4">
+                    <div class="w-14 h-14 mx-auto rounded-2xl bg-rose-100 text-rose-600 ring-8 ring-rose-50 flex items-center justify-center text-xl">
+                        <i class="fa-solid fa-trash-can"></i>
+                    </div>
+
+                    <div class="space-y-1.5">
+                        <span class="inline-block px-2.5 py-0.5 rounded-full bg-rose-50 border border-rose-200 text-[10px] font-black uppercase tracking-wider text-rose-600">
+                            Konfirmasi Hapus Massal
+                        </span>
+                        <h3 class="text-lg font-black text-slate-900">
+                            Hapus <span x-text="selectedIds.length"></span> Produk Terpilih?
+                        </h3>
+                        <p class="text-xs text-slate-500 leading-relaxed">
+                            Seluruh data produk beserta gambar yang dipilih akan dihapus permanen dari sistem.
+                        </p>
+                    </div>
+
+                    <div class="bg-slate-50 border border-slate-200/80 rounded-2xl p-3 text-left space-y-2">
+                        <div class="flex items-center justify-between text-[10px] font-bold uppercase tracking-wider text-slate-400">
+                            <span>Daftar Produk Terpilih</span>
+                            <span class="text-rose-600" x-text="selectedIds.length + ' Produk'"></span>
+                        </div>
+
+                        <div class="flex flex-wrap gap-1.5 max-h-24 overflow-y-auto">
+                            <template x-for="(item, idx) in selectedItems.slice(0, 6)" :key="idx">
+                                <span class="text-[11px] font-bold text-slate-700 bg-white border border-slate-200 px-2.5 py-1 rounded-lg shadow-2xs">
+                                    <span class="font-mono text-sky-600" x-text="item.code"></span> &bull; <span x-text="item.name"></span>
+                                </span>
+                            </template>
+
+                            <span
+                                x-show="selectedItems.length > 6"
+                                class="text-[11px] font-bold text-rose-600 bg-rose-50 border border-rose-200 px-2.5 py-1 rounded-lg"
+                                x-text="'+' + (selectedItems.length - 6) + ' produk lainnya'"
+                            ></span>
+                        </div>
+                    </div>
+
+                    <form
+                        action="{{ route('admin.products.bulk-destroy') }}"
+                        method="POST"
+                        @submit="isBulkDeleting = true"
+                        class="flex items-center gap-2.5 pt-2"
+                    >
+                        @csrf
+                        @method('DELETE')
+
+                        <template x-for="id in selectedIds" :key="id">
+                            <input type="hidden" name="ids[]" :value="id">
+                        </template>
+
+                        <button
+                            type="button"
+                            :disabled="isBulkDeleting"
+                            @click="confirmBulkDelete = false"
+                            class="flex-1 py-2.5 px-4 bg-slate-100 hover:bg-slate-200 text-slate-700 text-xs font-bold rounded-xl transition cursor-pointer disabled:opacity-50"
+                        >
+                            Batal
+                        </button>
+                        <button
+                            type="submit"
+                            :disabled="isBulkDeleting"
+                            class="flex-1 py-2.5 px-4 bg-rose-600 hover:bg-rose-700 text-white text-xs font-bold rounded-xl transition shadow-lg shadow-rose-600/25 flex items-center justify-center gap-2 cursor-pointer disabled:opacity-70 disabled:cursor-wait"
+                        >
+                            <i class="fa-solid" :class="isBulkDeleting ? 'fa-circle-notch fa-spin' : 'fa-trash-can'"></i>
+                            <span x-text="isBulkDeleting ? 'Menghapus...' : 'Ya, Hapus Permanen'"></span>
+                        </button>
+                    </form>
+                </div>
+            </div>
+        </div>
     </div>
 </div>
 
@@ -180,7 +813,7 @@
                 <input id="create_name" type="text" name="name" required maxlength="255" placeholder="Nama produk" value="{{ old('form_type') === 'create' ? old('name') : '' }}" class="w-full text-xs font-bold text-slate-800 bg-slate-50 border border-slate-200 rounded-xl p-2.5 focus:ring-2 focus:ring-sky-500 focus:outline-none">
             </div>
             <div class="sm:col-span-2">
-                <label for="create_description" class="block text-[11px] font-bold text-slate-500 uppercase mb-1">Deskripsi & Spesifikasi Produk</label>
+                <label for="create_description" class="block text-[11px] font-bold text-slate-500 uppercase mb-1">Deskripsi &amp; Spesifikasi Produk</label>
                 <textarea id="create_description" name="description" rows="3" maxlength="2000" placeholder="Jelaskan spesifikasi, garansi, dan kompatibilitas produk..." class="w-full text-xs font-medium text-slate-800 bg-slate-50 border border-slate-200 rounded-xl p-2.5 focus:ring-2 focus:ring-sky-500 focus:outline-none">{{ old('form_type') === 'create' ? old('description') : '' }}</textarea>
             </div>
             <div class="sm:col-span-2 flex flex-col items-center text-center">
@@ -239,7 +872,7 @@
                 <input id="edit_name" type="text" name="name" required maxlength="255" value="{{ old('form_type') === 'edit' ? old('name') : '' }}" class="w-full text-xs font-bold text-slate-800 bg-slate-50 border border-slate-200 rounded-xl p-2.5 focus:ring-2 focus:ring-sky-500 focus:outline-none">
             </div>
             <div class="sm:col-span-2">
-                <label for="edit_description" class="block text-[11px] font-bold text-slate-500 uppercase mb-1">Deskripsi & Spesifikasi Produk</label>
+                <label for="edit_description" class="block text-[11px] font-bold text-slate-500 uppercase mb-1">Deskripsi &amp; Spesifikasi Produk</label>
                 <textarea id="edit_description" name="description" rows="3" maxlength="2000" placeholder="Jelaskan spesifikasi, garansi, dan kompatibilitas produk..." class="w-full text-xs font-medium text-slate-800 bg-slate-50 border border-slate-200 rounded-xl p-2.5 focus:ring-2 focus:ring-sky-500 focus:outline-none">{{ old('form_type') === 'edit' ? old('description') : '' }}</textarea>
             </div>
             <div class="sm:col-span-2 flex flex-col items-center text-center">

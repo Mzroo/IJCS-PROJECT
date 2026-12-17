@@ -3,18 +3,52 @@
 @section('title', 'Terima Unit Servis Baru')
 
 @section('content')
-<div class="max-w-4xl mx-auto space-y-6">
+<div 
+    class="max-w-4xl mx-auto space-y-6"
+    x-data="{
+        ticketPreview: '',
+        isSubmitting: false,
+        generateTicketPreview() {
+            const chars = 'ABCDEFGHIJKLMNOPQRSTUVWXYZ0123456789';
+            let code = '';
+            for (let i = 0; i < 9; i++) {
+                code += chars.charAt(Math.floor(Math.random() * chars.length));
+            }
+            this.ticketPreview = 'TK-' + code;
+        },
+        init() {
+            this.generateTicketPreview();
+        }
+    }"
+>
 
     <!-- HEADER PAGE -->
-    <div class="flex items-center justify-between">
+    <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
         <div>
             <h1 class="text-xl sm:text-2xl font-black text-slate-900">Penerimaan Unit Servis Baru</h1>
             <p class="text-xs text-slate-500 mt-1">Catat data pelanggan dan keluhan perangkat laptop/komputer yang masuk</p>
         </div>
-        <a href="{{ route('services.index') }}" class="px-4 py-2.5 bg-slate-100 hover:bg-slate-200 text-slate-700 text-xs font-bold rounded-xl transition flex items-center gap-2">
+        <a href="{{ route('services.index') }}" class="px-4 py-2.5 bg-slate-100 hover:bg-slate-200 text-slate-700 text-xs font-bold rounded-xl transition inline-flex items-center gap-2 self-start sm:self-auto">
             <i class="fa-solid fa-arrow-left"></i>
             <span>Kembali</span>
         </a>
+    </div>
+
+    <!-- INFO PREVIEW NOMOR TIKET OTOMATIS -->
+    <div class="bg-sky-50/80 border border-sky-200/80 rounded-2xl p-4 flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+        <div class="flex items-center gap-3">
+            <div class="w-10 h-10 rounded-xl bg-sky-600 text-white flex items-center justify-center text-sm shrink-0 shadow-xs">
+                <i class="fa-solid fa-ticket"></i>
+            </div>
+            <div>
+                <p class="text-[11px] font-bold uppercase tracking-wider text-sky-700">Format Nomor Tiket Otomatis</p>
+                <p class="text-xs text-slate-600 mt-0.5">Nomor tiket unik (<span class="font-mono font-bold text-slate-800" x-text="ticketPreview"></span>) akan dibuat otomatis oleh sistem saat disimpan.</p>
+            </div>
+        </div>
+        <span class="font-mono text-xs font-black text-sky-700 bg-white border border-sky-200 px-3 py-1.5 rounded-xl shrink-0 self-start sm:self-auto">
+            <i class="fa-solid fa-wand-magic-sparkles mr-1 text-sky-500"></i>
+            Auto-Generate
+        </span>
     </div>
 
     <!-- ERROR VALIDATION ALERT -->
@@ -30,7 +64,7 @@
     @endif
 
     <!-- FORM PENERIMAAN -->
-    <form action="{{ route('services.store') }}" method="POST" class="space-y-6">
+    <form action="{{ route('services.store') }}" method="POST" @submit="isSubmitting = true" class="space-y-6">
         @csrf
 
         <!-- BAGIAN 1: DATA PELANGGAN -->
@@ -98,7 +132,7 @@
                 <div class="bg-sky-100 text-sky-600 p-2 rounded-xl text-xs">
                     <i class="fa-solid fa-laptop"></i>
                 </div>
-                <h2 class="text-sm font-bold text-slate-900">Informasi Perangkat & Keluhan</h2>
+                <h2 class="text-sm font-bold text-slate-900">Informasi Perangkat &amp; Keluhan</h2>
             </div>
 
             <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
@@ -170,7 +204,7 @@
                 <!-- KONDISI FISIK & KELENGKAPAN -->
                 <div class="md:col-span-2">
                     <label for="conditions" class="block text-xs font-bold text-slate-700 mb-1.5">
-                        Kondisi Fisik awal & Kelengkapan Unit
+                        Kondisi Fisik awal &amp; Kelengkapan Unit
                     </label>
                     <textarea 
                         name="conditions" 
@@ -187,19 +221,41 @@
         <div class="flex justify-end gap-3">
             <button 
                 type="reset" 
+                @click="generateTicketPreview()"
                 class="px-5 py-3 bg-slate-100 hover:bg-slate-200 text-slate-700 font-bold text-xs rounded-xl transition cursor-pointer"
             >
                 Reset Form
             </button>
             <button 
                 type="submit" 
-                class="px-6 py-3 bg-sky-600 hover:bg-sky-700 text-white font-bold text-xs rounded-xl transition shadow-lg shadow-sky-600/20 flex items-center gap-2 cursor-pointer"
+                :disabled="isSubmitting"
+                class="px-6 py-3 bg-sky-600 hover:bg-sky-700 text-white font-bold text-xs rounded-xl transition shadow-lg shadow-sky-600/20 flex items-center gap-2 cursor-pointer disabled:opacity-70 disabled:cursor-wait"
             >
-                <i class="fa-solid fa-check"></i>
-                <span>Simpan & Buat Tiket Servis</span>
+                <i class="fa-solid" :class="isSubmitting ? 'fa-circle-notch fa-spin' : 'fa-check'"></i>
+                <span x-text="isSubmitting ? 'Membuat Tiket Servis...' : 'Simpan & Buat Tiket Servis'"></span>
             </button>
         </div>
     </form>
+
+    <!-- POP-UP OVERLAY SAAT MEMBUAT TIKET -->
+    <div
+        x-show="isSubmitting"
+        x-transition:enter="transition ease-out duration-200"
+        x-transition:enter-start="opacity-0"
+        x-transition:enter-end="opacity-100"
+        class="fixed inset-0 z-50 bg-slate-900/50 backdrop-blur-xs flex items-center justify-center p-4"
+        style="display: none;"
+    >
+        <div class="bg-white rounded-3xl border border-slate-200 shadow-2xl max-w-xs w-full p-6 text-center space-y-3">
+            <div class="w-12 h-12 mx-auto rounded-2xl bg-sky-50 border border-sky-200 text-sky-600 flex items-center justify-center text-xl">
+                <i class="fa-solid fa-circle-notch fa-spin"></i>
+            </div>
+            <div>
+                <h3 class="text-sm font-black text-slate-900">Membuat Tiket Servis...</h3>
+                <p class="text-xs text-slate-500 mt-1">Menyimpan data pelanggan dan menerbitkan nomor nota otomatis.</p>
+            </div>
+        </div>
+    </div>
 
 </div>
 @endsection

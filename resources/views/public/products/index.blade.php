@@ -131,16 +131,16 @@
                     data-smooth-nav
                     class="group min-w-0 w-full flex flex-col bg-white rounded-2xl border border-[#C6D4E6] hover:border-[#1B4FBF] hover:-translate-y-0.5 hover:shadow-[0_14px_28px_-16px_rgba(27,79,191,0.32)] overflow-hidden transition-all duration-200 text-left focus-visible:outline-3 focus-visible:outline-[#1B4FBF] focus-visible:outline-offset-2"
                 >
-                    <!-- KOTAK FOTO PERSEGI TERKUNCI (TIDAK MELEBER KELUAR CARD) -->
-                    <div class="relative aspect-square w-full bg-[#F4F7FC] border-b border-[#E4ECF7] overflow-hidden flex items-center justify-center p-2 sm:p-3">
+                    <!-- KOTAK FOTO FULL-BLEED TANPA PADDING -->
+                    <div class="relative aspect-square w-full bg-white border-b border-[#E4ECF7] overflow-hidden flex items-center justify-center">
                         
                         <!-- Badge Pojok Kanan Atas -->
                         @if ($product->stock > 0)
-                            <span class="absolute top-2 right-2 sm:top-2.5 sm:right-2.5 z-10 bg-emerald-600 text-white text-[9px] sm:text-[10px] font-bold tracking-wide px-2 py-0.5 rounded-md shadow-2xs">
+                            <span class="absolute top-2.5 right-2.5 z-10 bg-emerald-600 text-white text-[9px] sm:text-[10px] font-bold tracking-wide px-2.5 py-0.5 rounded-lg shadow-xs">
                                 Ready
                             </span>
                         @else
-                            <span class="absolute top-2 right-2 sm:top-2.5 sm:right-2.5 z-10 bg-rose-600 text-white text-[9px] sm:text-[10px] font-bold tracking-wide px-2 py-0.5 rounded-md shadow-2xs">
+                            <span class="absolute top-2.5 right-2.5 z-10 bg-rose-600 text-white text-[9px] sm:text-[10px] font-bold tracking-wide px-2.5 py-0.5 rounded-lg shadow-xs">
                                 Pre-Order
                             </span>
                         @endif
@@ -149,13 +149,15 @@
                             <img 
                                 src="{{ $imageUrl }}" 
                                 alt="{{ $product->name }}" 
-                                class="w-full h-full max-w-full max-h-full object-contain object-center block"
+                                loading="lazy"
+                                decoding="async"
+                                class="w-full h-full object-cover object-center block group-hover:scale-105 transition-transform duration-300"
                                 onerror="this.style.display='none'; this.nextElementSibling.classList.remove('hidden');"
                             >
                         @endif
 
                         <!-- Fallback Icon Jika Gambar Kosong / Error -->
-                        <div class="{{ $imageUrl ? 'hidden' : 'flex' }} flex-col items-center justify-center text-[#93A4B8] text-center">
+                        <div class="{{ $imageUrl ? 'hidden' : 'flex' }} w-full h-full bg-[#F4F7FC] flex-col items-center justify-center text-[#93A4B8] text-center p-4">
                             <i class="fa-solid fa-microchip text-2xl sm:text-3xl mb-1 text-[#B2C3D9]" aria-hidden="true"></i>
                             <span class="text-[9px] sm:text-[10px] font-medium">Sparepart IJCS</span>
                         </div>

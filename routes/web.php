@@ -84,6 +84,9 @@ Route::middleware(['auth', CheckRole::class . ':admin,owner,teknisi'])
             
         Route::patch('services/{service}/update-status', [ServiceController::class, 'updateStatus'])
             ->name('services.update-status');
+
+        Route::delete('/services/bulk-destroy', [ServiceController::class, 'bulkDestroy'])
+            ->name('services.bulk-destroy');
             
         Route::resource('services', ServiceController::class);
 
@@ -115,6 +118,9 @@ Route::middleware(['auth', CheckRole::class . ':admin,owner,teknisi'])
         Route::middleware(CheckRole::class . ':admin,owner')->group(function () {
             Route::patch('products/{product}/toggle-status', [ProductController::class, 'toggleStatus'])
                 ->name('admin.products.toggle-status');
+
+            Route::delete('products/bulk-destroy', [ProductController::class, 'bulkDestroy'])
+                ->name('admin.products.bulk-destroy');
             Route::resource('products', ProductController::class, ['as' => 'admin'])->except('show');
         });
 
